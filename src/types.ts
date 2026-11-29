@@ -13,6 +13,21 @@ export interface Estado {
   bbox: [number, number, number, number] | number[]
 }
 
+export interface Municipio {
+  /** Código IBGE de 7 dígitos */
+  codigo: number
+  nome: string
+  uf: string
+  lng: number
+  lat: number
+  capital: boolean
+  /** false quando ainda não há demarcação disponível (ex.: municípios recém-criados) */
+  temPoligono: boolean
+  nomeAntigo?: string
+  /** Nome normalizado para busca */
+  busca: string
+}
+
 export type CategoriaGrupo =
   | 'compra-e-venda'
   | 'classificados'

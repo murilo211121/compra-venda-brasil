@@ -1,38 +1,64 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { ESTADOS } from '../data/estados'
+import type { IndiceMunicipios } from '../lib/municipios'
 import { normalizar } from '../lib/texto'
-import type { Estado } from '../types'
+import type { Estado, Municipio } from '../types'
+
+type Resultado = { tipo: 'estado'; estado: Estado } | { tipo: 'cidade'; municipio: Municipio }
 
 interface Props {
+  indice: IndiceMunicipios | null
   onSelecionarUF: (uf: string) => void
+  onSelecionarMunicipio: (codigo: number) => void
 }
 
-const INDICE = ESTADOS.map((e) => ({ estado: e, nome: normalizar(e.nome), sigla: e.sigla.toLowerCase() }))
+const ESTADOS_BUSCA = ESTADOS.map((e) => ({ estado: e, nome: normalizar(e.nome), sigla: e.sigla.toLowerCase() }))
+const MAX = 8
 
-function buscar(termo: string): Estado[] {
+function buscar(termo: string, indice: IndiceMunicipios | null): Resultado[] {
   const t = normalizar(termo)
   if (!t) return []
-  return INDICE.filter((i) => i.sigla === t || i.nome.includes(t))
-    .sort((a, b) => {
-      const pa = a.sigla === t ? 0 : a.nome.startsWith(t) ? 1 : 2
-      const pb = b.sigla === t ? 0 : b.nome.startsWith(t) ? 1 : 2
-      return pa - pb || a.nome.localeCompare(b.nome)
-    })
-    .slice(0, 8)
-    .map((i) => i.estado)
+
+  // "curitiba pr" ou "curitiba - pr" filtra a cidade pela UF
+  const comUF = /^(.*?)[\s,-]+([a-z]{2})$/.exec(t)
+  const ufFiltro = comUF && ESTADOS.some((e) => e.sigla.toLowerCase() === comUF[2]) ? comUF[2].toUpperCase() : null
+  const tCidade = ufFiltro ? comUF![1].trim() : t
+
+  const estados = ESTADOS_BUSCA.filter((i) => i.sigla === t || i.nome.includes(t))
+    .map((i) => ({ r: { tipo: 'estado', estado: i.estado } as Resultado, p: i.sigla === t || i.nome === t ? 0 : i.nome.startsWith(t) ? 2 : 4 }))
+
+  const cidades: { r: Resultado; p: number }[] = []
+  if (indice && tCidade.length >= 2) {
+    for (const m of indice.lista) {
+      if (ufFiltro && m.uf !== ufFiltro) continue
+      const i = m.busca.indexOf(tCidade)
+      if (i < 0) continue
+      // exata < começa com < palavra começa com < contém; capitais primeiro em empate
+      const p = (m.busca === tCidade ? 1 : i === 0 ? 3 : m.busca[i - 1] === ' ' ? 5 : 6) - (m.capital ? 0.5 : 0)
+      cidades.push({ r: { tipo: 'cidade', municipio: m }, p })
+    }
+  }
+  return [...estados, ...cidades]
+    .sort((a, b) => a.p - b.p || nomeDe(a.r).localeCompare(nomeDe(b.r), 'pt-BR'))
+    .slice(0, MAX)
+    .map((x) => x.r)
 }
 
-export default function Busca({ onSelecionarUF }: Props) {
+const nomeDe = (r: Resultado) => (r.tipo === 'estado' ? r.estado.nome : r.municipio.nome)
+const chaveDe = (r: Resultado) => (r.tipo === 'estado' ? r.estado.sigla : String(r.municipio.codigo))
+
+export default function Busca({ indice, onSelecionarUF, onSelecionarMunicipio }: Props) {
   const [termo, setTermo] = useState('')
   const [aberto, setAberto] = useState(false)
   const [ativo, setAtivo] = useState(0)
   const idLista = useId()
   const inputRef = useRef<HTMLInputElement>(null)
-  const resultados = useMemo(() => buscar(termo), [termo])
+  const resultados = useMemo(() => buscar(termo, indice), [termo, indice])
   const mostrarLista = aberto && termo.trim().length > 0
 
-  function escolher(e: Estado) {
-    onSelecionarUF(e.sigla)
+  function escolher(r: Resultado) {
+    if (r.tipo === 'estado') onSelecionarUF(r.estado.sigla)
+    else onSelecionarMunicipio(r.municipio.codigo)
     setTermo('')
     setAberto(false)
     inputRef.current?.blur()
@@ -64,13 +90,13 @@ export default function Busca({ onSelecionarUF }: Props) {
         ref={inputRef}
         type="search"
         className="busca__campo"
-        placeholder="Buscar estado (ex.: Paraná, PR)"
-        aria-label="Buscar estado"
+        placeholder="Buscar cidade ou estado"
+        aria-label="Buscar cidade ou estado"
         role="combobox"
         aria-expanded={mostrarLista}
         aria-controls={idLista}
         aria-autocomplete="list"
-        aria-activedescendant={mostrarLista && resultados[ativo] ? `${idLista}-${resultados[ativo].sigla}` : undefined}
+        aria-activedescendant={mostrarLista && resultados[ativo] ? `${idLista}-${chaveDe(resultados[ativo])}` : undefined}
         autoComplete="off"
         enterKeyHint="search"
         value={termo}
@@ -87,23 +113,36 @@ export default function Busca({ onSelecionarUF }: Props) {
         <ul className="busca__lista" id={idLista} role="listbox">
           {resultados.length === 0 && (
             <li className="busca__vazio" role="option" aria-selected={false} aria-disabled="true">
-              Nenhum estado encontrado. A busca por cidades chega na próxima etapa.
+              {indice ? 'Nenhuma cidade ou estado encontrado.' : 'Carregando lista de cidades…'}
             </li>
           )}
-          {resultados.map((e, i) => (
+          {resultados.map((r, i) => (
             <li
-              key={e.sigla}
-              id={`${idLista}-${e.sigla}`}
+              key={chaveDe(r)}
+              id={`${idLista}-${chaveDe(r)}`}
               role="option"
               aria-selected={i === ativo}
               className={`busca__item${i === ativo ? ' is-ativo' : ''}`}
               onMouseDown={(ev) => ev.preventDefault()}
-              onClick={() => escolher(e)}
+              onClick={() => escolher(r)}
               onMouseEnter={() => setAtivo(i)}
             >
-              <span className="sigla">{e.sigla}</span>
-              <span className="busca__nome">{e.nome}</span>
-              <span className="busca__regiao">{e.regiao}</span>
+              {r.tipo === 'estado' ? (
+                <>
+                  <span className="sigla">{r.estado.sigla}</span>
+                  <span className="busca__nome">{r.estado.nome}</span>
+                  <span className="busca__regiao">Estado</span>
+                </>
+              ) : (
+                <>
+                  <span className="sigla sigla--cidade">{r.municipio.uf}</span>
+                  <span className="busca__nome">
+                    {r.municipio.nome}
+                    {r.municipio.nomeAntigo && <small> (antiga {r.municipio.nomeAntigo})</small>}
+                  </span>
+                  <span className="busca__regiao">{r.municipio.capital ? 'Capital' : 'Cidade'}</span>
+                </>
+              )}
             </li>
           ))}
         </ul>

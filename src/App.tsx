@@ -5,34 +5,36 @@ import Logo from './components/Logo'
 import MapaBrasil, { type StatusMapa } from './components/MapaBrasil'
 import Painel from './components/Painel'
 import Sobre from './components/Sobre'
-import { carregarGrupos, resumirPorUF, type ResumoUF } from './lib/grupos'
-import { escreverRota, lerUFDaRota } from './lib/rota'
-import type { Grupo } from './types'
+import { ESTADOS } from './data/estados'
+import { carregarGrupos, indexarGrupos, INDICE_VAZIO, type IndiceGrupos } from './lib/grupos'
+import { carregarIndice, slugMunicipio, type IndiceMunicipios } from './lib/municipios'
+import { escreverRota, lerRota } from './lib/rota'
 
 const telaLarga = () => window.matchMedia('(min-width: 768px)').matches
+const ufDoCodigo = (codigo: number) => ESTADOS.find((e) => String(codigo).startsWith(String(e.codigoIbge)))?.sigla ?? null
 
 export default function App() {
-  const [uf, setUf] = useState<string | null>(lerUFDaRota)
+  const [rota, setRota] = useState(lerRota)
   const [status, setStatus] = useState<StatusMapa>('carregando')
   const [tentativa, setTentativa] = useState(0)
   const [painelExpandido, setPainelExpandido] = useState(false)
   const [sobreAberto, setSobreAberto] = useState(false)
-  const [grupos, setGrupos] = useState<Grupo[]>([])
-  const [resumo, setResumo] = useState<Map<string, ResumoUF>>(new Map())
+  const [grupos, setGrupos] = useState<IndiceGrupos>(INDICE_VAZIO)
+  const [indice, setIndice] = useState<IndiceMunicipios | null>(null)
   const painelRef = useRef<HTMLElement>(null)
   const topoRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     carregarGrupos()
-      .then((g) => {
-        setGrupos(g)
-        setResumo(resumirPorUF(g))
-      })
+      .then((g) => setGrupos(indexarGrupos(g)))
       .catch((e) => console.warn(e))
+    carregarIndice()
+      .then(setIndice)
+      .catch((e) => console.warn('Lista de cidades indisponível', e))
   }, [])
 
   useEffect(() => {
-    const aoMudar = () => setUf(lerUFDaRota())
+    const aoMudar = () => setRota(lerRota())
     window.addEventListener('popstate', aoMudar)
     window.addEventListener('hashchange', aoMudar)
     return () => {
@@ -41,11 +43,31 @@ export default function App() {
     }
   }, [])
 
-  const selecionarUF = useCallback((novo: string | null) => {
-    setUf(novo)
-    escreverRota(novo)
+  // Completa a rota com o nome da cidade (ex.: link antigo só com o código)
+  useEffect(() => {
+    if (rota.uf && rota.municipio && indice) {
+      const m = indice.porCodigo.get(rota.municipio)
+      if (m) window.history.replaceState(null, '', `#/${rota.uf.toLowerCase()}/${m.codigo}-${slugMunicipio(m.nome)}`)
+    }
+  }, [rota, indice])
+
+  const selecionarUF = useCallback((uf: string | null) => {
+    setRota({ uf, municipio: null })
+    escreverRota(uf)
     setPainelExpandido(false)
   }, [])
+
+  const selecionarMunicipio = useCallback(
+    (codigo: number) => {
+      const uf = ufDoCodigo(codigo)
+      if (!uf) return
+      setRota({ uf, municipio: codigo })
+      const m = indice?.porCodigo.get(codigo)
+      escreverRota(uf, m ? { codigo, nome: m.nome } : { codigo, nome: '' })
+      setPainelExpandido(false)
+    },
+    [indice],
+  )
 
   // Margens do enquadramento: descontam o painel (lateral no desktop, inferior no celular)
   const obterMargens = useCallback((): PaddingOptions => {
@@ -55,14 +77,14 @@ export default function App() {
       return { top: topo, bottom: 32, left: (painel?.right ?? 380) + 32, right: 72 }
     }
     const alturaPainel = painel ? window.innerHeight - painel.top : 160
-    return { top: topo, bottom: Math.min(alturaPainel, window.innerHeight * 0.5) + 16, left: 16, right: 16 }
+    return { top: topo + 44, bottom: Math.min(alturaPainel, window.innerHeight * 0.5) + 16, left: 16, right: 16 }
   }, [])
 
   return (
     <div className="app">
       <header ref={topoRef} className="topo">
         <Logo />
-        <Busca onSelecionarUF={selecionarUF} />
+        <Busca indice={indice} onSelecionarUF={selecionarUF} onSelecionarMunicipio={selecionarMunicipio} />
         <button className="botao-sobre" onClick={() => setSobreAberto(true)} aria-label="Como funciona">
           <span aria-hidden="true">?</span>
           <span className="botao-sobre__texto">Como funciona</span>
@@ -71,14 +93,18 @@ export default function App() {
 
       <main className="principal">
         <MapaBrasil
-          ufSelecionada={uf}
+          ufSelecionada={rota.uf}
+          municipioSelecionado={rota.municipio}
+          grupos={grupos}
+          indice={indice}
           onSelecionarUF={selecionarUF}
+          onSelecionarMunicipio={selecionarMunicipio}
           obterMargens={obterMargens}
           onStatus={setStatus}
           tentativa={tentativa}
         />
 
-        {uf && (
+        {rota.uf && (
           <button className="botao-brasil" onClick={() => selecionarUF(null)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0zm9-9v18M3 12h18" />
@@ -105,12 +131,14 @@ export default function App() {
 
         <Painel
           ref={painelRef}
-          ufSelecionada={uf}
-          resumo={resumo}
-          totalGrupos={grupos.length}
+          ufSelecionada={rota.uf}
+          municipioSelecionado={rota.municipio}
+          grupos={grupos}
+          indice={indice}
           expandido={painelExpandido}
           onAlternar={() => setPainelExpandido((v) => !v)}
           onSelecionarUF={selecionarUF}
+          onSelecionarMunicipio={selecionarMunicipio}
         />
       </main>
 
@@ -118,3 +146,4 @@ export default function App() {
     </div>
   )
 }
+

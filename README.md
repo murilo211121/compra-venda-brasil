@@ -19,7 +19,7 @@ npm run preview    # testa o build em http://localhost:4173
 | Interface | React 19 + Vite + TypeScript | Rápido, tipado, gera site estático |
 | Mapa | MapLibre GL JS (BSD-3) | Open source, WebGL: aguenta os 5.570 municípios da Fase 3 com fluidez no celular |
 | Mapa base | OpenFreeMap (estilo Positron) | Gratuito, sem chave de API, sem limite de visualizações, sem cadastro |
-| Limites geográficos | GeoJSON derivado da malha do IBGE | Arquivo local em `public/data/`, não depende de API externa |
+| Limites geográficos | Malha municipal do IBGE (estados em GeoJSON, municípios em TopoJSON por estado) | Arquivos locais, carregados sob demanda; não depende de API externa |
 | Grupos | `public/data/grupos.json` | Sem backend no MVP; estrutura pronta para migrar para banco |
 | Rotas | Hash (`#/pr`) | Funciona no GitHub Pages sem configuração de servidor; links compartilháveis |
 
@@ -29,8 +29,13 @@ Se o mapa base estiver fora do ar, o site continua funcionando com os estados so
 
 ```
 public/data/estados.geojson   limites dos 27 estados (77 KB, ~23 KB comprimido)
+public/data/municipios/UF.json  limites dos municípios por estado (TopoJSON; MG, o maior, tem 95 KB comprimido)
+public/data/municipios.json   lista das 5.571 cidades para a busca (100 KB comprimido)
 public/data/grupos.json       base de grupos (fonte única dos links)
 scripts/gerar-dados.sh        regenera os dados geográficos a partir das fontes públicas
+scripts/adicionar-grupo.mjs   cadastro de grupos (administrador)
+scripts/validar-grupos.mjs    validação da base (roda antes do build)
+src/config.ts                 endereço do Google Form de sugestões
 src/components/               MapaBrasil, Painel, Busca, Sobre, Logo
 src/data/estados.ts           metadados dos estados (gerado pelo script)
 src/lib/grupos.ts             carga e validação dos grupos (só aceita links chat.whatsapp.com)
@@ -39,37 +44,78 @@ src/types.ts                  tipos (Estado, Grupo, BaseGrupos)
 testes/navegador.py           teste ponta a ponta com Playwright (desktop + celular)
 ```
 
-## Cadastro de grupos (a partir da Fase 4)
+## Como os grupos entram no site
 
-Edite `public/data/grupos.json`:
+Só o administrador cadastra grupos. Visitantes **sugerem** pelo botão "Sugerir um grupo" de cada cidade,
+que abre um Google Form já preenchido com a cidade. As respostas caem na planilha do formulário.
+
+```
+Visitante sugere  ->  planilha do Google Form  ->  você revisa  ->  npm run grupo:adicionar  ->  publica
+```
+
+### Adicionar um grupo (no seu computador)
+
+```powershell
+npm run grupo:adicionar
+```
+
+O script pergunta cidade, link, nome, categoria e descrição. Ele:
+- encontra a cidade pelo nome ("Toledo PR", "sao jose dos pinhais") ou pelo código IBGE;
+- aceita o link como vem do WhatsApp (com `?mode=...`) e grava no formato oficial;
+- recusa link repetido ou que não seja convite de grupo;
+- remove HTML do nome e da descrição.
+
+Também dá para passar tudo de uma vez (útil copiando da planilha):
+
+```powershell
+npm run grupo:adicionar -- --cidade "Curitiba PR" --nome "Compra e Venda Curitiba" --link "https://chat.whatsapp.com/CODIGO" --sim
+```
+
+Para **desativar** um grupo (link expirou, denúncia): em `public/data/grupos.json`, troque `"status": "ativo"` por `"inativo"`.
+Para conferir a base: `npm run grupos:validar` (também roda sozinho antes de todo `npm run build` e bloqueia a publicação se houver erro).
+
+### Formulário de sugestões (Google Forms, gratuito)
+
+1. Em forms.google.com, crie um formulário em branco, por exemplo "Sugerir grupo — Compra & Venda Brasil".
+2. Crie as perguntas (tipo **Resposta curta**, exceto a última):
+   - **Cidade** (obrigatória)
+   - **Estado (UF)** (obrigatória)
+   - **Código IBGE** (opcional; o site preenche sozinho)
+   - **Link do convite do grupo** (obrigatória). Em ⋮ > Validação da resposta > Texto > Contém > `chat.whatsapp.com`
+   - **Nome do grupo** (opcional)
+   - **Observação** (Parágrafo, opcional)
+3. Em Configurações, deixe a coleta de e-mails desativada.
+4. Em Respostas, clique em "Vincular ao Planilhas" para receber tudo numa planilha.
+5. No menu ⋮ do formulário, use "Gerar link pré-preenchido". Preencha Cidade = `CIDADE`, Estado = `UF`,
+   Código IBGE = `123`, clique em "Gerar link" e copie.
+6. Desse link saem os valores de `src/config.ts`: a parte até `/viewform` é a `url`, e cada `entry.NNNN` é o código da pergunta.
+
+Enquanto o formulário não estiver configurado, o botão "Sugerir grupo" não aparece para os visitantes.
+
+### Estrutura de um grupo (`public/data/grupos.json`)
 
 ```json
 {
-  "versao": 1,
-  "atualizadoEm": "2026-11-29",
-  "grupos": [
-    {
-      "id": "pr-curitiba-001",
-      "nome": "Compra e Venda Curitiba",
-      "municipioIbge": 4106902,
-      "municipio": "Curitiba",
-      "uf": "PR",
-      "categoria": "compra-e-venda",
-      "link": "https://chat.whatsapp.com/CODIGODOCONVITE0000000",
-      "descricao": "Opcional",
-      "cadastradoEm": "2026-11-29",
-      "status": "ativo"
-    }
-  ]
+  "id": "pr-curitiba-001",
+  "nome": "Compra e Venda Curitiba",
+  "municipioIbge": 4106902,
+  "municipio": "Curitiba",
+  "uf": "PR",
+  "categoria": "compra-e-venda",
+  "link": "https://chat.whatsapp.com/CODIGODOCONVITE0000000",
+  "descricao": "Opcional",
+  "cadastradoEm": "2026-11-29",
+  "status": "ativo"
 }
 ```
 
-Registros com link inválido ou `status: "inativo"` são ignorados automaticamente.
-Nomes e descrições são exibidos como texto puro (o React escapa HTML), nunca como código.
+O site ignora registros com link inválido ou `"status": "inativo"`, e mostra nome e descrição sempre como texto puro.
 
 ## Fontes de dados
 
-- Malha municipal (IBGE) em GeoJSON: https://github.com/tbrugz/geodata-br
+- Malha municipal IBGE 2010 (base, detalhada): https://github.com/tbrugz/geodata-br
+- Malha municipal IBGE mais nova, para as 6 cidades instaladas após 2010: pacote npm `ibge-cidades-com-poligonos`
+- Boa Esperança do Norte (MT), o município mais recente, ainda não tem demarcação nessas fontes: aparece como ponto no mapa
 - Municípios com códigos IBGE e coordenadas: https://github.com/kelvins/municipios-brasileiros
 - Mapa base: © OpenFreeMap, © OpenMapTiles, dados © colaboradores do OpenStreetMap
 
@@ -77,7 +123,7 @@ Nomes e descrições são exibidos como texto puro (o React escapa HTML), nunca 
 
 - [x] Fase 1 — Estrutura (React + Vite + TS, organização, Git)
 - [x] Fase 2 — Mapa do Brasil (estados clicáveis, zoom, voltar, busca por estado, rotas)
-- [ ] Fase 3 — Municípios (limites por estado sob demanda, seleção, busca de cidades)
-- [ ] Fase 4 — Grupos (dados, listagem, botão do WhatsApp)
+- [x] Fase 3 — Municípios (demarcação de todas as cidades, seleção, busca de cidades)
+- [x] Fase 4 — Grupos (listagem, botão do WhatsApp, cadastro pelo administrador, sugestões via Google Form)
 - [ ] Fase 5 — Acabamento
 - [ ] Fase 6 — Publicação gratuita

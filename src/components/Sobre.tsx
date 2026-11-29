@@ -36,7 +36,7 @@ export default function Sobre({ aberto, onFechar }: Props) {
           <li>Escolha seu estado no mapa ou pela busca.</li>
           <li>Aproxime e selecione a sua cidade.</li>
           <li>Toque em “Entrar no grupo” para abrir o WhatsApp.</li>
-          <li>Conhece um grupo que não está no mapa? Use “Sugerir um grupo” na página da cidade.</li>
+          <li>Sua cidade não tem grupo? Na página dela, peça um grupo para a região ou indique um que você conhece.</li>
         </ol>
         <div className="aviso">
           <strong>Importante</strong>

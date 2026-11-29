@@ -1,0 +1,254 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { enviarSugestao, linkFormularioPreenchido, type DadosSugestao, type TipoSugestao } from '../config'
+import type { Municipio } from '../types'
+
+const LINK_GRUPO = /^(?:https?:\/\/)?chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9]{20,24}(?:[/?#].*)?$/i
+const MAX_COMENTARIO = 500
+/** Envios de menos de 3 s após abrir são quase sempre robôs */
+const TEMPO_MINIMO_MS = 3000
+const CHAVE_ENVIOS = 'cvb:sugestoes'
+
+interface Props {
+  municipio: Municipio
+  tipoInicial: TipoSugestao
+  aberto: boolean
+  onFechar: () => void
+}
+
+type Estado = 'editando' | 'enviando' | 'enviado' | 'erro'
+
+export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: Props) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const id = useId()
+  const [tipo, setTipo] = useState<TipoSugestao>(tipoInicial)
+  const [link, setLink] = useState('')
+  const [comentario, setComentario] = useState('')
+  const [contato, setContato] = useState('')
+  const [armadilha, setArmadilha] = useState('')
+  const [estado, setEstado] = useState<Estado>('editando')
+  const [erros, setErros] = useState<{ link?: string; comentario?: string; geral?: string }>({})
+  const abertoEm = useRef(0)
+
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (aberto && !d.open) {
+      abertoEm.current = Date.now()
+      d.showModal()
+    }
+    if (!aberto && d.open) d.close()
+  }, [aberto])
+
+  const dados = (): DadosSugestao => ({
+    tipo,
+    cidade: municipio.nome,
+    uf: municipio.uf,
+    codigoIbge: municipio.codigo,
+    link: tipo === 'indicacao' ? link.trim() : '',
+    comentario: comentario.trim(),
+    contato: contato.trim(),
+  })
+
+  function validar() {
+    const e: typeof erros = {}
+    if (tipo === 'indicacao' && !LINK_GRUPO.test(link.trim())) {
+      e.link = 'Cole o link de convite do grupo (começa com https://chat.whatsapp.com/).'
+    }
+    if (tipo === 'pedido' && comentario.trim().length < 3) {
+      e.comentario = 'Conte rapidinho o que você procura (ex.: bairro, tipo de produto).'
+    }
+    setErros(e)
+    return Object.keys(e).length === 0
+  }
+
+  async function enviar(ev: React.FormEvent) {
+    ev.preventDefault()
+    if (!validar()) return
+    // Robô: campo invisível preenchido ou envio rápido demais. Finge sucesso e não envia.
+    if (armadilha || Date.now() - abertoEm.current < TEMPO_MINIMO_MS) {
+      setEstado('enviado')
+      return
+    }
+    // Limite simples por navegador: até 5 sugestões por hora
+    const agora = Date.now()
+    let envios: number[] = []
+    try {
+      envios = (JSON.parse(localStorage.getItem(CHAVE_ENVIOS) ?? '[]') as number[]).filter((t) => agora - t < 3_600_000)
+    } catch {
+      envios = []
+    }
+    if (envios.length >= 5) {
+      setErros({ geral: 'Você já enviou várias sugestões agora. Tente de novo mais tarde.' })
+      return
+    }
+    setEstado('enviando')
+    try {
+      await enviarSugestao(dados())
+      try {
+        localStorage.setItem(CHAVE_ENVIOS, JSON.stringify([...envios, agora]))
+      } catch {
+        /* navegação privada: ignora */
+      }
+      setEstado('enviado')
+    } catch {
+      setEstado('erro')
+    }
+  }
+
+  function fechar() {
+    onFechar()
+    if (estado === 'enviado') {
+      setLink('')
+      setComentario('')
+      setContato('')
+      setEstado('editando')
+    }
+  }
+
+  return (
+    <dialog
+      ref={ref}
+      className="sugestao"
+      onClose={fechar}
+      onClick={(e) => e.target === ref.current && fechar()}
+      aria-labelledby={`${id}-titulo`}
+    >
+      <div className="sugestao__conteudo">
+        <button className="sobre__fechar" onClick={fechar} aria-label="Fechar" type="button">
+          ×
+        </button>
+
+        {estado === 'enviado' ? (
+          <div className="sugestao__ok">
+            <div className="sugestao__ok-icone" aria-hidden="true">
+              ✓
+            </div>
+            <h2 id={`${id}-titulo`}>Recebemos sua sugestão!</h2>
+            <p>
+              {tipo === 'pedido'
+                ? `Vamos procurar um grupo para ${municipio.nome}. Quando ele entrar no mapa, aparece aqui.`
+                : `Obrigado! Vamos conferir o grupo e, se estiver tudo certo, ele aparece no mapa de ${municipio.nome}.`}
+            </p>
+            <button className="botao" type="button" onClick={fechar}>
+              Voltar ao mapa
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={enviar} noValidate>
+            <p className="painel__sobretitulo">
+              {municipio.nome} · {municipio.uf}
+            </p>
+            <h2 id={`${id}-titulo`}>Sugestão para {municipio.nome}</h2>
+
+            <fieldset className="sugestao__tipos">
+              <legend className="visualmente-oculto">O que você quer fazer?</legend>
+              <label className={tipo === 'pedido' ? 'is-ativo' : ''}>
+                <input type="radio" name="tipo" checked={tipo === 'pedido'} onChange={() => setTipo('pedido')} />
+                <strong>Quero um grupo aqui</strong>
+                <span>Peça um grupo de compra e venda para a sua região</span>
+              </label>
+              <label className={tipo === 'indicacao' ? 'is-ativo' : ''}>
+                <input type="radio" name="tipo" checked={tipo === 'indicacao'} onChange={() => setTipo('indicacao')} />
+                <strong>Conheço um grupo</strong>
+                <span>Indique um grupo que já existe</span>
+              </label>
+            </fieldset>
+
+            {tipo === 'indicacao' && (
+              <div className="campo">
+                <label htmlFor={`${id}-link`}>Link de convite do grupo</label>
+                <input
+                  id={`${id}-link`}
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://chat.whatsapp.com/..."
+                  value={link}
+                  onChange={(e) => setLink(e.target.value)}
+                  aria-invalid={!!erros.link}
+                  aria-describedby={erros.link ? `${id}-erro-link` : undefined}
+                  maxLength={200}
+                />
+                {erros.link && (
+                  <p className="campo__erro" id={`${id}-erro-link`}>
+                    {erros.link}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="campo">
+              <label htmlFor={`${id}-comentario`}>
+                {tipo === 'pedido' ? 'Comentário' : 'Comentário (opcional)'}
+              </label>
+              <textarea
+                id={`${id}-comentario`}
+                rows={3}
+                maxLength={MAX_COMENTARIO}
+                placeholder={
+                  tipo === 'pedido'
+                    ? 'Ex.: Moro no bairro Centro e procuro um grupo de desapegos.'
+                    : 'Ex.: Grupo ativo, com mais de 500 pessoas.'
+                }
+                value={comentario}
+                onChange={(e) => setComentario(e.target.value)}
+                aria-invalid={!!erros.comentario}
+                aria-describedby={erros.comentario ? `${id}-erro-comentario` : undefined}
+              />
+              <div className="campo__rodape">
+                {erros.comentario ? (
+                  <p className="campo__erro" id={`${id}-erro-comentario`}>
+                    {erros.comentario}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <span className="campo__contador">
+                  {comentario.length}/{MAX_COMENTARIO}
+                </span>
+              </div>
+            </div>
+
+            <div className="campo">
+              <label htmlFor={`${id}-contato`}>Seu contato, se quiser ser avisado (opcional)</label>
+              <input
+                id={`${id}-contato`}
+                type="text"
+                placeholder="WhatsApp ou e-mail"
+                value={contato}
+                onChange={(e) => setContato(e.target.value)}
+                maxLength={100}
+                autoComplete="off"
+              />
+            </div>
+
+            {/* Armadilha para robôs: invisível para pessoas */}
+            <div className="armadilha" aria-hidden="true">
+              <label>
+                Não preencha
+                <input tabIndex={-1} autoComplete="off" value={armadilha} onChange={(e) => setArmadilha(e.target.value)} />
+              </label>
+            </div>
+
+            {erros.geral && <p className="campo__erro">{erros.geral}</p>}
+            {estado === 'erro' && (
+              <p className="campo__erro">
+                Não foi possível enviar agora. Verifique sua conexão ou{' '}
+                <a href={linkFormularioPreenchido(dados())} target="_blank" rel="noopener noreferrer">
+                  envie pelo formulário do Google
+                </a>
+                .
+              </p>
+            )}
+
+            <button className="botao botao--largo" type="submit" disabled={estado === 'enviando'}>
+              {estado === 'enviando' ? 'Enviando…' : 'Enviar sugestão'}
+            </button>
+            <p className="nota">
+              Sua sugestão é revisada antes de qualquer grupo entrar no mapa. Não compartilhamos seu contato.
+            </p>
+          </form>
+        )}
+      </div>
+    </dialog>
+  )
+}

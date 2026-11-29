@@ -46,11 +46,15 @@ testes/navegador.py           teste ponta a ponta com Playwright (desktop + celu
 
 ## Como os grupos entram no site
 
-Só o administrador cadastra grupos. Visitantes **sugerem** pelo botão "Sugerir um grupo" de cada cidade,
-que abre um Google Form já preenchido com a cidade. As respostas caem na planilha do formulário.
+Só o administrador cadastra grupos. Na página de cada cidade, o visitante pode:
+- **pedir um grupo** para a região ("Quero um grupo em Pescaria Brava"), com um comentário;
+- **indicar um grupo** que já existe, colando o link de convite.
+
+O formulário fica dentro do site e envia direto para um Google Form; as respostas caem na planilha do formulário.
+Ele tem proteção contra robôs (campo invisível e tempo mínimo) e limite de 5 envios por hora por navegador.
 
 ```
-Visitante sugere  ->  planilha do Google Form  ->  você revisa  ->  npm run grupo:adicionar  ->  publica
+Visitante pede/indica  ->  planilha do Google Form  ->  você revisa  ->  npm run grupo:adicionar  ->  git push
 ```
 
 ### Adicionar um grupo (no seu computador)
@@ -76,21 +80,19 @@ Para conferir a base: `npm run grupos:validar` (também roda sozinho antes de to
 
 ### Formulário de sugestões (Google Forms, gratuito)
 
-1. Em forms.google.com, crie um formulário em branco, por exemplo "Sugerir grupo — Compra & Venda Brasil".
-2. Crie as perguntas (tipo **Resposta curta**, exceto a última):
-   - **Cidade** (obrigatória)
-   - **Estado (UF)** (obrigatória)
-   - **Código IBGE** (opcional; o site preenche sozinho)
-   - **Link do convite do grupo** (obrigatória). Em ⋮ > Validação da resposta > Texto > Contém > `chat.whatsapp.com`
-   - **Nome do grupo** (opcional)
-   - **Observação** (Parágrafo, opcional)
-3. Em Configurações, deixe a coleta de e-mails desativada.
-4. Em Respostas, clique em "Vincular ao Planilhas" para receber tudo numa planilha.
-5. No menu ⋮ do formulário, use "Gerar link pré-preenchido". Preencha Cidade = `CIDADE`, Estado = `UF`,
-   Código IBGE = `123`, clique em "Gerar link" e copie.
-6. Desse link saem os valores de `src/config.ts`: a parte até `/viewform` é a `url`, e cada `entry.NNNN` é o código da pergunta.
+1. Em forms.google.com, crie um formulário em branco, por exemplo "Sugestões — Compra & Venda Brasil".
+2. Crie 7 perguntas do tipo **Resposta curta** (só "Comentário" é **Parágrafo**), **nenhuma obrigatória e sem validação**
+   (quem valida é o site; um pedido de grupo não tem link):
+   Tipo, Cidade, UF, Código IBGE, Link do grupo, Comentário, Contato.
+3. Em Configurações > Respostas, deixe **desligados** "Coletar endereços de e-mail" e "Limitar a 1 resposta"
+   (os dois exigem login do Google e bloqueiam o envio pelo site).
+4. Em Respostas, clique em "Vincular ao Planilhas".
+5. No menu ⋮, use "Gerar link pré-preenchido". Escreva o próprio nome da pergunta em cada campo
+   (Tipo = `TIPO`, Cidade = `CIDADE`...), clique em "Gerar link" e copie.
+6. Desse link saem os valores de `src/config.ts`: o código entre `/d/e/` e `/viewform` é o `id`,
+   e cada `entry.NNNN=TIPO`, `entry.NNNN=CIDADE`... é o código da pergunta correspondente.
 
-Enquanto o formulário não estiver configurado, o botão "Sugerir grupo" não aparece para os visitantes.
+Enquanto o formulário não estiver configurado, os botões de sugestão não aparecem para os visitantes.
 
 ### Estrutura de um grupo (`public/data/grupos.json`)
 

@@ -1,5 +1,6 @@
-import { forwardRef } from 'react'
-import { linkSugestao } from '../config'
+import { forwardRef, useState } from 'react'
+import { sugestoesAtivas, type TipoSugestao } from '../config'
+import Sugestao from './Sugestao'
 import { ESTADOS } from '../data/estados'
 import { NOMES_CATEGORIA, type IndiceGrupos } from '../lib/grupos'
 import type { IndiceMunicipios } from '../lib/municipios'
@@ -142,7 +143,7 @@ function NivelEstado({ estado, grupos, indice, onSelecionarUF, onSelecionarMunic
           <p>
             <strong>Ainda não há grupos cadastrados em {estado.nome}.</strong>
           </p>
-          <p>Toque na sua cidade para sugerir um grupo.</p>
+          <p>Toque na sua cidade no mapa para pedir ou indicar um grupo.</p>
         </div>
       )}
     </>
@@ -151,7 +152,8 @@ function NivelEstado({ estado, grupos, indice, onSelecionarUF, onSelecionarMunic
 
 function NivelCidade({ estado, municipio, grupos, onSelecionarUF }: Props & { estado: Estado; municipio: Municipio }) {
   const lista = grupos.porMunicipio.get(municipio.codigo) ?? []
-  const sugestao = linkSugestao(municipio.nome, municipio.uf, municipio.codigo)
+  const ativas = sugestoesAtivas()
+  const [sugestao, setSugestao] = useState<TipoSugestao | null>(null)
   return (
     <>
       <Voltar rotulo={estado.nome} onClick={() => onSelecionarUF(estado.sigla)} />
@@ -179,24 +181,40 @@ function NivelCidade({ estado, municipio, grupos, onSelecionarUF }: Props & { es
           <p>
             <strong>Ainda não temos grupos de {municipio.nome}.</strong>
           </p>
-          <p>{sugestao ? 'Conhece um? Sugira e ajude sua cidade a aparecer no mapa.' : 'Em breve novos grupos por aqui.'}</p>
+          <p>{ativas ? 'Peça um grupo para sua região ou indique um que você conhece.' : 'Em breve novos grupos por aqui.'}</p>
         </div>
       )}
 
-      {sugestao ? (
-        <a className="botao-sugerir" href={sugestao} target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Sugerir um grupo de {municipio.nome}
-        </a>
+      {ativas ? (
+        <div className="acoes-sugestao">
+          {lista.length === 0 && (
+            <button className="botao botao--largo" onClick={() => setSugestao('pedido')}>
+              Quero um grupo em {municipio.nome}
+            </button>
+          )}
+          <button className="botao-sugerir" onClick={() => setSugestao('indicacao')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            {lista.length === 0 ? 'Conheço um grupo daqui' : `Indicar outro grupo de ${municipio.nome}`}
+          </button>
+        </div>
       ) : (
         import.meta.env.DEV && (
-          <p className="aviso-dev">Dev: configure o formulário em src/config.ts para mostrar o botão “Sugerir grupo”.</p>
+          <p className="aviso-dev">Dev: configure o formulário em src/config.ts para mostrar as sugestões.</p>
         )
       )}
       {lista.length > 0 && (
         <p className="nota">Os grupos são administrados por seus próprios membros, não por este site. Negocie com cuidado.</p>
+      )}
+      {ativas && sugestao && (
+        <Sugestao
+          key={`${municipio.codigo}-${sugestao}`}
+          municipio={municipio}
+          tipoInicial={sugestao}
+          aberto
+          onFechar={() => setSugestao(null)}
+        />
       )}
     </>
   )

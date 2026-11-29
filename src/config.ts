@@ -1,28 +1,87 @@
 /**
- * Formulário do Google usado para os visitantes SUGERIREM grupos.
- * As respostas chegam na planilha do formulário; você revisa e cadastra com `npm run grupo:adicionar`.
+ * Google Form que recebe as SUGESTÕES dos visitantes (pedidos de grupo e indicações).
+ * O site envia as respostas direto para o formulário; elas caem na planilha vinculada.
  *
- * Como preencher (passo a passo no README, seção "Formulário de sugestões"):
- *   url:    link do formulário terminado em /viewform
+ * Como preencher (README, seção "Formulário de sugestões"):
+ *   id:     o código entre /d/e/ e /viewform no link do formulário
  *   campos: os códigos "entry.NNNN" de cada pergunta, tirados do "link pré-preenchido"
  *
- * Enquanto `url` estiver vazio, o botão "Sugerir grupo" não aparece para visitantes.
+ * Enquanto `id` ou os campos obrigatórios estiverem vazios, o botão de sugestão não aparece para visitantes.
  */
 export const FORMULARIO_SUGESTAO = {
-  url: '',
+  id: '',
   campos: {
+    tipo: '',
     cidade: '',
     uf: '',
     codigoIbge: '',
+    link: '',
+    comentario: '',
+    contato: '',
   },
 }
 
-export function linkSugestao(cidade: string, uf: string, codigoIbge: number): string | null {
-  const { url, campos } = FORMULARIO_SUGESTAO
-  if (!/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(url)) return null
-  const params = new URLSearchParams({ usp: 'pp_url' })
-  if (campos.cidade) params.set(campos.cidade, cidade)
-  if (campos.uf) params.set(campos.uf, uf)
-  if (campos.codigoIbge) params.set(campos.codigoIbge, String(codigoIbge))
-  return `${url}?${params.toString()}`
+export type TipoSugestao = 'pedido' | 'indicacao'
+
+export const ROTULO_TIPO: Record<TipoSugestao, string> = {
+  pedido: 'Pedido de grupo',
+  indicacao: 'Indicação de grupo',
+}
+
+export interface DadosSugestao {
+  tipo: TipoSugestao
+  cidade: string
+  uf: string
+  codigoIbge: number
+  link: string
+  comentario: string
+  contato: string
+}
+
+const ID_VALIDO = /^[\w-]{20,}$/
+const ENTRY_VALIDO = /^entry\.\d+$/
+
+export function sugestoesAtivas(): boolean {
+  const { id, campos } = FORMULARIO_SUGESTAO
+  return (
+    ID_VALIDO.test(id) &&
+    [campos.tipo, campos.cidade, campos.uf, campos.comentario, campos.link].every((c) => ENTRY_VALIDO.test(c))
+  )
+}
+
+function parametros(d: Partial<DadosSugestao>): URLSearchParams {
+  const { campos } = FORMULARIO_SUGESTAO
+  const p = new URLSearchParams()
+  const por = (campo: string, valor: string | number | undefined) => {
+    if (campo && ENTRY_VALIDO.test(campo) && valor !== undefined && valor !== '') p.set(campo, String(valor))
+  }
+  por(campos.tipo, d.tipo ? ROTULO_TIPO[d.tipo] : undefined)
+  por(campos.cidade, d.cidade)
+  por(campos.uf, d.uf)
+  por(campos.codigoIbge, d.codigoIbge)
+  por(campos.link, d.link)
+  por(campos.comentario, d.comentario)
+  por(campos.contato, d.contato)
+  return p
+}
+
+/**
+ * Envia a sugestão para o Google Form. O Google não permite ler a resposta (CORS),
+ * então o envio é "às cegas": se a rede falhar, lança erro; caso contrário consideramos enviado.
+ */
+export async function enviarSugestao(d: DadosSugestao): Promise<void> {
+  const url = `https://docs.google.com/forms/d/e/${FORMULARIO_SUGESTAO.id}/formResponse`
+  await fetch(url, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: parametros(d).toString(),
+  })
+}
+
+/** Plano B: abre o próprio Google Form já preenchido, numa nova aba. */
+export function linkFormularioPreenchido(d: Partial<DadosSugestao>): string {
+  const p = parametros(d)
+  p.set('usp', 'pp_url')
+  return `https://docs.google.com/forms/d/e/${FORMULARIO_SUGESTAO.id}/viewform?${p.toString()}`
 }

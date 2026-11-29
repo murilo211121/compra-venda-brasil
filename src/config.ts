@@ -85,3 +85,15 @@ export function linkFormularioPreenchido(d: Partial<DadosSugestao>): string {
   p.set('usp', 'pp_url')
   return `https://docs.google.com/forms/d/e/${FORMULARIO_SUGESTAO.id}/viewform?${p.toString()}`
 }
+
+/** Repositório onde fica public/data/grupos.json (usado pelo painel admin para salvar). */
+export const REPOSITORIO = {
+  dono: 'murilo211121',
+  nome: 'compra-venda-brasil',
+  branch: 'main',
+  arquivoGrupos: 'public/data/grupos.json',
+}
+
+/** Atalho do painel para as respostas do formulário de sugestões. */
+export const LINK_RESPOSTAS_SUGESTOES =
+  'https://docs.google.com/forms/d/1nOQe-ayjLI_NP6EM0f8j3tKL5dz3Ioy47Fju_fFFVZQ/edit#responses'

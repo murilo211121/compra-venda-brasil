@@ -3,6 +3,19 @@ import type { BaseGrupos, CategoriaGrupo, Grupo } from '../types'
 /** Formato oficial de convite de grupo. Use a mesma regra em scripts/grupos-comum.mjs */
 const LINK_CONVITE = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{20,24}$/
 
+/**
+ * Aceita o link como vem do WhatsApp (com ?mode=..., /invite/, sem https) e devolve o formato canônico.
+ * Mesma regra de scripts/grupos-comum.mjs. Retorna null se não for convite de grupo.
+ */
+export function normalizarLink(texto: string): string | null {
+  const m = /^(?:https?:\/\/)?chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{20,24})(?:[/?#].*)?$/i.exec(texto.trim())
+  return m ? `https://chat.whatsapp.com/${m[1]}` : null
+}
+
+export const CATEGORIAS: CategoriaGrupo[] = [
+  'compra-e-venda', 'classificados', 'empregos', 'servicos', 'imoveis', 'veiculos', 'eletronicos', 'desapegos',
+]
+
 /** Aceita apenas links oficiais de convite de grupo do WhatsApp. */
 export function linkConviteValido(link: unknown): link is string {
   return typeof link === 'string' && LINK_CONVITE.test(link)

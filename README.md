@@ -35,7 +35,8 @@ public/data/grupos.json       base de grupos (fonte única dos links)
 scripts/gerar-dados.sh        regenera os dados geográficos a partir das fontes públicas
 scripts/adicionar-grupo.mjs   cadastro de grupos (administrador)
 scripts/validar-grupos.mjs    validação da base (roda antes do build)
-src/config.ts                 endereço do Google Form de sugestões
+src/config.ts                 Google Form de sugestões e repositório usado pelo painel
+src/admin/                    painel admin (admin.html)
 src/components/               MapaBrasil, Painel, Busca, Sobre, Logo
 src/data/estados.ts           metadados dos estados (gerado pelo script)
 src/lib/grupos.ts             carga e validação dos grupos (só aceita links chat.whatsapp.com)
@@ -57,7 +58,21 @@ Ele tem proteção contra robôs (campo invisível e tempo mínimo) e limite de 
 Visitante pede/indica  ->  planilha do Google Form  ->  você revisa  ->  npm run grupo:adicionar  ->  git push
 ```
 
-### Adicionar um grupo (no seu computador)
+### Painel admin (online, funciona no celular)
+
+Endereço: **https://murilo211121.github.io/compra-venda-brasil/admin.html**
+
+- Pesquise a cidade, veja os grupos dela, adicione, edite, ative/desative ou exclua.
+- "Todos os grupos" lista e filtra a base inteira; o menu tem atalho para as sugestões recebidas.
+- Cada alteração vira um commit no GitHub e o site se atualiza sozinho em 1 a 2 minutos (o selo no topo mostra "Publicando…" / "Site atualizado").
+
+**Segurança.** O site é estático, então quem autoriza a gravação é uma chave do GitHub (fine-grained token)
+com acesso só a este repositório (Contents: Read and write; opcional Actions: Read-only).
+Na primeira vez em cada aparelho você cola a chave e escolhe usuário e senha. A chave fica salva **apenas
+naquele aparelho**, criptografada (AES-GCM, chave derivada da senha com PBKDF2 de 310 mil iterações); nunca vai para o código público.
+Perdeu o aparelho? Revogue a chave em github.com → Settings → Developer settings → Personal access tokens.
+
+### Adicionar um grupo pelo terminal (alternativa)
 
 ```powershell
 npm run grupo:adicionar

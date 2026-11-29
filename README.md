@@ -111,6 +111,22 @@ Enquanto o formulário não estiver configurado, o botão "Sugerir grupo" não a
 
 O site ignora registros com link inválido ou `"status": "inativo"`, e mostra nome e descrição sempre como texto puro.
 
+## Publicação
+
+O site é publicado no GitHub Pages pelo fluxo `.github/workflows/publicar.yml`: a cada envio para a branch `main`,
+o GitHub instala, valida o `grupos.json`, faz o build e publica. Se a base de grupos tiver erro, nada é publicado.
+
+Fluxo para adicionar grupos e publicar:
+
+```powershell
+npm run grupo:adicionar
+git add public/data/grupos.json
+git commit -m "Novo grupo"
+git push
+```
+
+Em 1 a 2 minutos a versão nova está no ar.
+
 ## Fontes de dados
 
 - Malha municipal IBGE 2010 (base, detalhada): https://github.com/tbrugz/geodata-br
@@ -126,4 +142,4 @@ O site ignora registros com link inválido ou `"status": "inativo"`, e mostra no
 - [x] Fase 3 — Municípios (demarcação de todas as cidades, seleção, busca de cidades)
 - [x] Fase 4 — Grupos (listagem, botão do WhatsApp, cadastro pelo administrador, sugestões via Google Form)
 - [ ] Fase 5 — Acabamento
-- [ ] Fase 6 — Publicação gratuita
+- [x] Fase 6 — Publicação gratuita (GitHub Pages, automática a cada envio para a branch main)

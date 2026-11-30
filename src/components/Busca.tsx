@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { ESTADOS } from '../data/estados'
 import type { IndiceMunicipios } from '../lib/municipios'
+import { prepEstado } from '../lib/compartilhar'
 import { normalizar } from '../lib/texto'
 import type { Estado, Municipio } from '../types'
 
@@ -8,6 +9,8 @@ type Resultado = { tipo: 'estado'; estado: Estado } | { tipo: 'cidade'; municipi
 
 interface Props {
   indice: IndiceMunicipios | null
+  /** Estado aberto no mapa: as cidades dele aparecem primeiro */
+  ufContexto?: string | null
   onSelecionarUF: (uf: string) => void
   onSelecionarMunicipio: (codigo: number) => void
 }
@@ -15,7 +18,7 @@ interface Props {
 const ESTADOS_BUSCA = ESTADOS.map((e) => ({ estado: e, nome: normalizar(e.nome), sigla: e.sigla.toLowerCase() }))
 const MAX = 8
 
-function buscar(termo: string, indice: IndiceMunicipios | null): Resultado[] {
+function buscar(termo: string, indice: IndiceMunicipios | null, ufContexto?: string | null): Resultado[] {
   const t = normalizar(termo)
   if (!t) return []
 
@@ -34,7 +37,7 @@ function buscar(termo: string, indice: IndiceMunicipios | null): Resultado[] {
       const i = m.busca.indexOf(tCidade)
       if (i < 0) continue
       // exata < começa com < palavra começa com < contém; capitais primeiro em empate
-      const p = (m.busca === tCidade ? 1 : i === 0 ? 3 : m.busca[i - 1] === ' ' ? 5 : 6) - (m.capital ? 0.5 : 0)
+      const p = (m.busca === tCidade ? 1 : i === 0 ? 3 : m.busca[i - 1] === ' ' ? 5 : 6) - (m.capital ? 0.5 : 0) - (m.uf === ufContexto ? 2.5 : 0)
       cidades.push({ r: { tipo: 'cidade', municipio: m }, p })
     }
   }
@@ -47,13 +50,14 @@ function buscar(termo: string, indice: IndiceMunicipios | null): Resultado[] {
 const nomeDe = (r: Resultado) => (r.tipo === 'estado' ? r.estado.nome : r.municipio.nome)
 const chaveDe = (r: Resultado) => (r.tipo === 'estado' ? r.estado.sigla : String(r.municipio.codigo))
 
-export default function Busca({ indice, onSelecionarUF, onSelecionarMunicipio }: Props) {
+export default function Busca({ indice, ufContexto, onSelecionarUF, onSelecionarMunicipio }: Props) {
   const [termo, setTermo] = useState('')
   const [aberto, setAberto] = useState(false)
   const [ativo, setAtivo] = useState(0)
   const idLista = useId()
   const inputRef = useRef<HTMLInputElement>(null)
-  const resultados = useMemo(() => buscar(termo, indice), [termo, indice])
+  const resultados = useMemo(() => buscar(termo, indice, ufContexto), [termo, indice, ufContexto])
+  const estadoContexto = ESTADOS.find((e) => e.sigla === ufContexto)
   const mostrarLista = aberto && termo.trim().length > 0
 
   function escolher(r: Resultado) {
@@ -90,7 +94,7 @@ export default function Busca({ indice, onSelecionarUF, onSelecionarMunicipio }:
         ref={inputRef}
         type="search"
         className="busca__campo"
-        placeholder="Buscar cidade ou estado"
+        placeholder={estadoContexto ? `Buscar cidade ${prepEstado(estadoContexto.sigla)} ${estadoContexto.nome}` : 'Buscar cidade ou estado'}
         aria-label="Buscar cidade ou estado"
         role="combobox"
         aria-expanded={mostrarLista}

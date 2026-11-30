@@ -84,10 +84,10 @@ async def rodar(p, nome, viewport, mobile):
     await tocar(page, mobile, -49.15, -25.55); await page.wait_for_timeout(1500)
     r["vizinha"] = await titulo(page)
     r["vazio"] = await page.locator(".vazio strong").inner_text()
-    r["botao_sugerir_sem_config"] = await page.locator(".botao-sugerir").count()
+    r["acoes_cidade_vazia"] = await page.locator(".painel__acoes .acao").all_inner_texts()
 
     # Voltar para o estado pelo painel
-    await page.click(".voltar"); await page.wait_for_timeout(1200)
+    await page.click(".trilha button >> nth=1"); await page.wait_for_timeout(1200)
     r["voltar_para"] = await titulo(page)
 
     # Busca de cidade em outro estado
@@ -114,12 +114,12 @@ async def rodar(p, nome, viewport, mobile):
     r["link_direto"] = await titulo(page); r["hash_completado"] = await page.evaluate("location.hash")
 
     # Clique em outro estado (apagado) enquanto está num estado
-    await page.click(".voltar"); await sem_carregamento(page)
+    await page.click(".trilha button >> nth=1"); await sem_carregamento(page)
     await tocar(page, mobile, -50.6, -25.75); await sem_carregamento(page)
     r["troca_estado_pelo_mapa"] = await titulo(page)
 
     # Clique no ponto de cidade com grupos na visão Brasil
-    await page.click(".botao-brasil"); await page.wait_for_timeout(1500)
+    await page.click(".trilha button >> nth=0"); await page.wait_for_timeout(1500)
     await tocar(page, mobile, -48.85, -26.30); await sem_carregamento(page)
     r["clique_ponto_brasil"] = await titulo(page)
 

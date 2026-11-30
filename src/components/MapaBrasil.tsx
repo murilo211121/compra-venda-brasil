@@ -61,6 +61,8 @@ interface Props {
   /** Espaço ocupado pelos painéis sobre o mapa, para o enquadramento não ficar escondido. */
   obterMargens: () => PaddingOptions
   onStatus: (s: StatusMapa) => void
+  /** O usuário arrastou o mapa com o dedo/mouse */
+  onInteracao?: () => void
   tentativa: number
 }
 
@@ -125,6 +127,15 @@ export default function MapaBrasil(props: Props) {
         console.warn('Mapa base indisponível, usando fundo simples.', e.error?.message)
         usarReserva()
       }
+    })
+
+    // Créditos do mapa recolhidos no ícone ⓘ (no celular eles cobriam o mapa)
+    const recolherCreditos = () =>
+      containerRef.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
+    mapa.once('load', recolherCreditos)
+    mapa.once('idle', recolherCreditos)
+    mapa.on('dragstart', (e) => {
+      if ((e as { originalEvent?: Event }).originalEvent) callbacks.current.onInteracao?.()
     })
 
     mapa.on('style.load', async () => {

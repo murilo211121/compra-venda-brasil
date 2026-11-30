@@ -9,6 +9,7 @@ import { ESTADOS } from './data/estados'
 import { carregarGrupos, indexarGrupos, INDICE_VAZIO, type IndiceGrupos } from './lib/grupos'
 import { carregarIndice, slugMunicipio, type IndiceMunicipios } from './lib/municipios'
 import { escreverRota, lerRota } from './lib/rota'
+import { acharMeuMunicipio, ErroLocalizacao } from './lib/localizacao'
 
 const telaLarga = () => window.matchMedia('(min-width: 768px)').matches
 const ufDoCodigo = (codigo: number) => ESTADOS.find((e) => String(codigo).startsWith(String(e.codigoIbge)))?.sigla ?? null
@@ -17,11 +18,13 @@ export default function App() {
   const [rota, setRota] = useState(lerRota)
   const [status, setStatus] = useState<StatusMapa>('carregando')
   const [tentativa, setTentativa] = useState(0)
-  const [painelExpandido, setPainelExpandido] = useState(false)
+  const [localizando, setLocalizando] = useState(false)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [sinalRecolher, setSinalRecolher] = useState(0)
+  const alturaPainelRef = useRef(0)
   const [sobreAberto, setSobreAberto] = useState(false)
   const [grupos, setGrupos] = useState<IndiceGrupos>(INDICE_VAZIO)
   const [indice, setIndice] = useState<IndiceMunicipios | null>(null)
-  const painelRef = useRef<HTMLElement>(null)
   const topoRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -54,7 +57,6 @@ export default function App() {
   const selecionarUF = useCallback((uf: string | null) => {
     setRota({ uf, municipio: null })
     escreverRota(uf)
-    setPainelExpandido(false)
   }, [])
 
   const selecionarMunicipio = useCallback(
@@ -64,7 +66,6 @@ export default function App() {
       setRota({ uf, municipio: codigo })
       const m = indice?.porCodigo.get(codigo)
       escreverRota(uf, m ? { codigo, nome: m.nome } : { codigo, nome: '' })
-      setPainelExpandido(false)
     },
     [indice],
   )
@@ -72,19 +73,39 @@ export default function App() {
   // Margens do enquadramento: descontam o painel (lateral no desktop, inferior no celular)
   const obterMargens = useCallback((): PaddingOptions => {
     const topo = (topoRef.current?.getBoundingClientRect().bottom ?? 64) + 16
-    const painel = painelRef.current?.getBoundingClientRect()
-    if (telaLarga()) {
-      return { top: topo, bottom: 32, left: (painel?.right ?? 380) + 32, right: 72 }
+    if (telaLarga()) return { top: topo, bottom: 32, left: 18 + 380 + 32, right: 72 }
+    return { top: topo, bottom: Math.min(alturaPainelRef.current, window.innerHeight * 0.6) + 16, left: 20, right: 20 }
+  }, [])
+
+  // Aviso flutuante que some sozinho
+  useEffect(() => {
+    if (!aviso) return
+    const t = window.setTimeout(() => setAviso(null), 6000)
+    return () => window.clearTimeout(t)
+  }, [aviso])
+
+  const localizar = useCallback(async () => {
+    if (!indice) return
+    setLocalizando(true)
+    try {
+      selecionarMunicipio(await acharMeuMunicipio(indice))
+    } catch (e) {
+      setAviso(e instanceof ErroLocalizacao ? e.message : 'Não foi possível achar sua cidade. Use a busca.')
+    } finally {
+      setLocalizando(false)
     }
-    const alturaPainel = painel ? window.innerHeight - painel.top : 160
-    return { top: topo + 44, bottom: Math.min(alturaPainel, window.innerHeight * 0.5) + 16, left: 16, right: 16 }
+  }, [indice, selecionarMunicipio])
+
+  const focarBusca = useCallback(() => {
+    const campo = document.querySelector<HTMLInputElement>('.busca__campo')
+    campo?.focus()
   }, [])
 
   return (
     <div className="app">
       <header ref={topoRef} className="topo">
         <Logo />
-        <Busca indice={indice} onSelecionarUF={selecionarUF} onSelecionarMunicipio={selecionarMunicipio} />
+        <Busca indice={indice} ufContexto={rota.uf} onSelecionarUF={selecionarUF} onSelecionarMunicipio={selecionarMunicipio} />
         <button className="botao-sobre" onClick={() => setSobreAberto(true)} aria-label="Como funciona">
           <span aria-hidden="true">?</span>
           <span className="botao-sobre__texto">Como funciona</span>
@@ -101,16 +122,17 @@ export default function App() {
           onSelecionarMunicipio={selecionarMunicipio}
           obterMargens={obterMargens}
           onStatus={setStatus}
+          onInteracao={() => setSinalRecolher((n) => n + 1)}
           tentativa={tentativa}
         />
 
-        {rota.uf && (
-          <button className="botao-brasil" onClick={() => selecionarUF(null)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0zm9-9v18M3 12h18" />
-            </svg>
-            Ver Brasil
-          </button>
+        {aviso && (
+          <div className="aviso-flutuante" role="alert">
+            <span>{aviso}</span>
+            <button onClick={() => setAviso(null)} aria-label="Fechar aviso">
+              ×
+            </button>
+          </div>
         )}
 
         {status === 'carregando' && (
@@ -130,15 +152,17 @@ export default function App() {
         )}
 
         <Painel
-          ref={painelRef}
           ufSelecionada={rota.uf}
           municipioSelecionado={rota.municipio}
           grupos={grupos}
           indice={indice}
-          expandido={painelExpandido}
-          onAlternar={() => setPainelExpandido((v) => !v)}
+          localizando={localizando}
+          sinalRecolher={sinalRecolher}
+          alturaRef={alturaPainelRef}
           onSelecionarUF={selecionarUF}
           onSelecionarMunicipio={selecionarMunicipio}
+          onLocalizar={localizar}
+          onFocarBusca={focarBusca}
         />
       </main>
 

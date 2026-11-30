@@ -128,6 +128,17 @@ Enquanto o formulário não estiver configurado, os botões de sugestão não ap
 
 O site ignora registros com link inválido ou `"status": "inativo"`, e mostra nome e descrição sempre como texto puro.
 
+## Compartilhamento (campanha "coloque sua cidade no mapa")
+
+- Botão de compartilhar no mapa do Brasil, em cada estado e em cada cidade. No celular abre o menu de compartilhar
+  do aparelho; no computador, o WhatsApp. A mensagem muda se a cidade já tem grupos ou se ainda precisa de ajuda.
+- Depois que alguém pede ou indica um grupo, o site convida a chamar os vizinhos.
+- Cada estado e cidade tem um endereço curto com prévia própria no WhatsApp/Facebook
+  (ex.: `/c/pr/curitiba/`, `/c/ba/`). Essas 5.598 páginas são geradas a cada build por `scripts/gerar-paginas.mjs`,
+  com a quantidade atual de grupos, e levam ao mapa da cidade. O build também gera `sitemap.xml`
+  (envie ao Google Search Console para as cidades aparecerem nas buscas).
+- Imagens de prévia (1200×630) por estado em `public/og/`, geradas por `python3 scripts/gerar-imagens-og.py`.
+
 ## Publicação
 
 O site é publicado no GitHub Pages pelo fluxo `.github/workflows/publicar.yml`: a cada envio para a branch `main`,

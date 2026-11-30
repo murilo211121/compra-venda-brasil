@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { enviarSugestao, linkFormularioPreenchido, type DadosSugestao, type TipoSugestao } from '../config'
 import type { Municipio } from '../types'
+import Compartilhar from './Compartilhar'
+import { mensagem, urlCidade } from '../lib/compartilhar'
 
 const LINK_GRUPO = /^(?:https?:\/\/)?chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9]{20,24}(?:[/?#].*)?$/i
 const MAX_COMENTARIO = 500
@@ -129,7 +131,16 @@ export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: P
                 ? `Vamos procurar um grupo para ${municipio.nome}. Quando ele entrar no mapa, aparece aqui.`
                 : `Obrigado! Vamos conferir o grupo e, se estiver tudo certo, ele aparece no mapa de ${municipio.nome}.`}
             </p>
-            <button className="botao" type="button" onClick={fechar}>
+            <p className="sugestao__chamada">
+              <strong>Agora chame seus vizinhos!</strong> Quanto mais gente pedir, mais rápido {municipio.nome} ganha grupos.
+            </p>
+            <Compartilhar
+              texto={mensagem(tipo === 'pedido' ? 'pediu-grupo' : 'indicou-grupo', { municipio })}
+              link={urlCidade(municipio)}
+              rotulo="Compartilhar no WhatsApp"
+              variante="destaque"
+            />
+            <button className="botao botao--neutro botao--largo sugestao__voltar" type="button" onClick={fechar}>
               Voltar ao mapa
             </button>
           </div>

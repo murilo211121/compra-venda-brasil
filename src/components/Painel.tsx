@@ -1,6 +1,8 @@
 import { forwardRef, useState } from 'react'
 import { sugestoesAtivas, type TipoSugestao } from '../config'
 import Sugestao from './Sugestao'
+import Compartilhar from './Compartilhar'
+import { mensagem, prepEstado, urlBrasil, urlCidade, urlEstado } from '../lib/compartilhar'
 import { ESTADOS } from '../data/estados'
 import { NOMES_CATEGORIA, type IndiceGrupos } from '../lib/grupos'
 import type { IndiceMunicipios } from '../lib/municipios'
@@ -73,6 +75,7 @@ function NivelBrasil({ grupos, onSelecionarUF }: Props) {
           <dd>{formatarNumero(grupos.total)}</dd>
         </div>
       </dl>
+      <Compartilhar texto={mensagem('brasil', {})} link={urlBrasil()} rotulo="Compartilhar o mapa" />
       <nav aria-label="Estados por região" className="regioes">
         {REGIOES.map((reg) => (
           <section key={reg} className="regiao">
@@ -108,6 +111,11 @@ function NivelEstado({ estado, grupos, indice, onSelecionarUF, onSelecionarMunic
         {estado.nome} <span className="sigla sigla--grande">{estado.sigla}</span>
       </h1>
       <p className="painel__texto">Toque na sua cidade no mapa ou use a busca.</p>
+      <Compartilhar
+        texto={mensagem('estado', { uf: estado.sigla, nomeUF: estado.nome })}
+        link={urlEstado(estado.sigla)}
+        rotulo={`Compartilhar ${prepEstado(estado.sigla) === 'na' ? 'a' : prepEstado(estado.sigla) === 'no' ? 'o' : ''} ${estado.nome}`.replace('  ', ' ')}
+      />
       <dl className="numeros">
         <div>
           <dt>Cidades</dt>
@@ -166,6 +174,13 @@ function NivelCidade({ estado, municipio, grupos, onSelecionarUF }: Props & { es
           ? 'Nenhum grupo cadastrado ainda.'
           : `${lista.length} ${lista.length === 1 ? 'grupo de compra e venda' : 'grupos de compra e venda'}`}
       </p>
+      {lista.length > 0 && (
+        <Compartilhar
+          texto={mensagem('cidade', { municipio, grupos: lista.length })}
+          link={urlCidade(municipio)}
+          rotulo={`Compartilhar os grupos de ${municipio.nome}`}
+        />
+      )}
 
       {lista.length > 0 ? (
         <ul className="grupos">
@@ -174,14 +189,18 @@ function NivelCidade({ estado, municipio, grupos, onSelecionarUF }: Props & { es
           ))}
         </ul>
       ) : (
-        <div className="vazio">
+        <div className="vazio vazio--campanha">
           <div className="vazio__icone" aria-hidden="true">
-            💬
+            📍
           </div>
           <p>
-            <strong>Ainda não temos grupos de {municipio.nome}.</strong>
+            <strong>Ajude {municipio.nome} a entrar no mapa!</strong>
           </p>
-          <p>{ativas ? 'Peça um grupo para sua região ou indique um que você conhece.' : 'Em breve novos grupos por aqui.'}</p>
+          <p>
+            {ativas
+              ? 'Ainda não temos grupos daqui. Peça um grupo ou indique um que você conhece, e chame seus vizinhos para pedir também.'
+              : 'Ainda não temos grupos daqui. Chame seus vizinhos para ajudar a colocar a cidade no mapa.'}
+          </p>
         </div>
       )}
 
@@ -203,6 +222,14 @@ function NivelCidade({ estado, municipio, grupos, onSelecionarUF }: Props & { es
         import.meta.env.DEV && (
           <p className="aviso-dev">Dev: configure o formulário em src/config.ts para mostrar as sugestões.</p>
         )
+      )}
+      {lista.length === 0 && (
+        <Compartilhar
+          texto={mensagem('cidade', { municipio, grupos: 0 })}
+          link={urlCidade(municipio)}
+          rotulo="Chamar vizinhos no WhatsApp"
+          variante="destaque"
+        />
       )}
       {lista.length > 0 && (
         <p className="nota">Os grupos são administrados por seus próprios membros, não por este site. Negocie com cuidado.</p>

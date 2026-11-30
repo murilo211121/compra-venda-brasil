@@ -213,10 +213,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nota { margin: 12px 0 0; font-size: 0.8rem; color: var(--texto-suave); }
 .aviso-dev { margin: 12px 0 0; padding: 10px; border-radius: 10px; background: #fff7e6; border: 1px dashed var(--alerta-borda); font-size: 0.82rem; }
 
+/* ---------- Compartilhar ---------- */
+.compartilhar { display: flex; gap: 8px; margin: 4px 0 14px; }
+.compartilhar button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; font-weight: 800; }
+.compartilhar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.compartilhar__principal { flex: 1; min-height: 44px; padding: 8px 14px; border: 1.5px solid #25d366; background: #effcf3; color: #0b6b3a; }
+.compartilhar__principal:hover { background: #dcf8e6; }
+.compartilhar__copiar { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--borda); background: var(--branco); color: var(--escuro); font-size: 0.82rem; }
+.compartilhar--destaque .compartilhar__principal { min-height: 48px; border: 0; background: #25d366; color: #073b1f; font-size: 1rem; }
+.compartilhar--destaque .compartilhar__principal:hover { background: #20bd5a; }
+.vazio--campanha { border-color: var(--marca-viva); background: var(--marca-clara); }
+.sugestao__chamada { margin: 0 0 12px !important; color: var(--texto) !important; }
+.sugestao__voltar { margin-top: 4px; }
+
 /* ---------- Sugestões ---------- */
 .acoes-sugestao { display: grid; gap: 8px; margin-top: 12px; }
 .acoes-sugestao .botao-sugerir { margin-top: 0; width: 100%; font: inherit; font-weight: 800; cursor: pointer; }
 .botao--largo { width: 100%; height: 48px; font-size: 1rem; }
+.botao--neutro { background: #e3e9eb; color: var(--escuro); }
 .botao:disabled { opacity: 0.6; cursor: wait; }
 .sugestao {
   width: min(480px, calc(100% - 20px)); max-height: calc(100% - 20px); padding: 0; border: 0; border-radius: 20px;

@@ -86,6 +86,9 @@ export function linkFormularioPreenchido(d: Partial<DadosSugestao>): string {
   return `https://docs.google.com/forms/d/e/${FORMULARIO_SUGESTAO.id}/viewform?${p.toString()}`
 }
 
+/** Endereço público do site (links de compartilhamento). Mantenha igual ao "homepage" do package.json. */
+export const SITE_URL = 'https://murilo211121.github.io/compra-venda-brasil'
+
 /** Repositório onde fica public/data/grupos.json (usado pelo painel admin para salvar). */
 export const REPOSITORIO = {
   dono: 'murilo211121',

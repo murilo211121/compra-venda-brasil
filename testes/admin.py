@@ -100,6 +100,12 @@ async def rodar(p, nome, viewport, mobile):
     await page.click(".adm-acoes button:has-text('Excluir')")
     await page.click(".adm-confirmar button:has-text('Excluir')"); await page.wait_for_timeout(600)
     r["apos_excluir"] = [g["nome"] for g in gh.base["grupos"]]
+    r["bloqueados_apos_excluir"] = [b["link"] for b in gh.base.get("bloqueados", [])]
+    # Tela de bloqueados e desbloquear
+    await page.click(".adm-marca"); await page.wait_for_timeout(300)
+    await page.click(".adm-sinc button"); await page.wait_for_selector("text=Links bloqueados")
+    await page.click(".adm-acoes button:has-text('Desbloquear')"); await page.wait_for_timeout(600)
+    r["bloqueados_apos_desbloquear"] = gh.base.get("bloqueados", [])
     r["commits"] = gh.commits
     # 7) Todos os grupos
     await page.click(".adm-marca"); await page.click("text=Ver todos os grupos")

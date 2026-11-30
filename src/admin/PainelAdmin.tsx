@@ -3,12 +3,12 @@ import { LINK_RESPOSTAS_SUGESTOES } from '../config'
 import { CATEGORIAS, NOMES_CATEGORIA, normalizarLink } from '../lib/grupos'
 import { carregarIndice, slugMunicipio, type IndiceMunicipios } from '../lib/municipios'
 import { normalizar } from '../lib/texto'
-import type { BaseGrupos, CategoriaGrupo, Grupo, Municipio, StatusGrupo } from '../types'
+import type { BaseGrupos, CategoriaGrupo, Grupo, LinkBloqueado, Municipio, StatusGrupo } from '../types'
 import { Campo } from './Acesso'
 import { apagarCofre, encerrarSessao, guardarToken } from './cofre'
 import { lerGrupos, salvarGrupos, statusPublicacao, type StatusPublicacao } from './github'
 
-type Tela = { tipo: 'inicio' } | { tipo: 'cidade'; codigo: number } | { tipo: 'todos' }
+type Tela = { tipo: 'inicio' } | { tipo: 'cidade'; codigo: number } | { tipo: 'todos'; filtro?: 'visitante' } | { tipo: 'bloqueados' }
 type Edicao = { municipio: Municipio; grupo: Grupo | null }
 
 const hoje = () => {
@@ -122,18 +122,39 @@ export default function PainelAdmin({ token, onSair }: { token: string; onSair: 
         ...(dados.descricao ? { descricao: dados.descricao } : {}),
         cadastradoEm: hoje(),
         status: dados.status,
+        origem: 'admin',
       }
       lista = [...base.grupos, novo]
       msg = `Adiciona grupo "${dados.nome}" (${municipio.nome}-${municipio.uf})`
     }
     lista = lista.map((g) => JSON.parse(JSON.stringify(g)) as Grupo) // remove campos undefined
     lista.sort((a, b) => a.uf.localeCompare(b.uf) || a.municipio.localeCompare(b.municipio, 'pt-BR') || a.nome.localeCompare(b.nome, 'pt-BR'))
-    return gravar({ ...base, grupos: lista }, msg, original ? 'Grupo atualizado.' : 'Grupo adicionado.')
+    // Cadastrar manualmente um link bloqueado = desbloquear
+    const bloqueados = (base.bloqueados ?? []).filter((b) => b.link !== link)
+    return gravar({ ...base, grupos: lista, bloqueados }, msg, original ? 'Grupo atualizado.' : 'Grupo adicionado.')
   }
 
   async function excluir(g: Grupo) {
     if (!base) return
-    await gravar({ ...base, grupos: base.grupos.filter((x) => x.id !== g.id) }, `Exclui grupo "${g.nome}" (${g.municipio}-${g.uf})`, 'Grupo excluído.')
+    // O link vai para a lista de bloqueados: ninguém consegue publicá-lo de novo pelo site
+    const bloqueados = [
+      ...(base.bloqueados ?? []).filter((b) => b.link !== g.link),
+      { link: g.link, em: hoje(), nome: g.nome, municipio: g.municipio, uf: g.uf },
+    ]
+    await gravar(
+      { ...base, grupos: base.grupos.filter((x) => x.id !== g.id), bloqueados },
+      `Exclui e bloqueia grupo "${g.nome}" (${g.municipio}-${g.uf})`,
+      'Grupo excluído e bloqueado (não volta mesmo se indicarem de novo).',
+    )
+  }
+
+  async function desbloquear(link: string) {
+    if (!base) return
+    await gravar(
+      { ...base, bloqueados: (base.bloqueados ?? []).filter((b) => b.link !== link) },
+      'Desbloqueia link de grupo',
+      'Link desbloqueado: ele pode ser indicado de novo.',
+    )
   }
 
   async function alternarStatus(g: Grupo) {
@@ -220,16 +241,27 @@ export default function PainelAdmin({ token, onSair }: { token: string; onSair: 
         ) : tela.tipo === 'todos' ? (
           <TelaTodos
             grupos={grupos}
+            filtroInicial={tela.filtro}
             onVoltar={() => setTela({ tipo: 'inicio' })}
             onAbrir={(codigo) => setTela({ tipo: 'cidade', codigo })}
+          />
+        ) : tela.tipo === 'bloqueados' ? (
+          <TelaBloqueados
+            bloqueados={base.bloqueados ?? []}
+            salvando={salvando}
+            onVoltar={() => setTela({ tipo: 'inicio' })}
+            onDesbloquear={desbloquear}
           />
         ) : (
           <TelaInicio
             grupos={grupos}
             porMunicipio={porMunicipio}
             indice={indice}
+            bloqueados={base.bloqueados?.length ?? 0}
+            sincronizadoAte={base.sincronizadoAte}
             onAbrir={(codigo) => setTela({ tipo: 'cidade', codigo })}
-            onTodos={() => setTela({ tipo: 'todos' })}
+            onTodos={(filtro) => setTela({ tipo: 'todos', filtro })}
+            onBloqueados={() => setTela({ tipo: 'bloqueados' })}
           />
         )}
       </main>
@@ -313,15 +345,20 @@ function BuscaCidade({ indice, onEscolher }: { indice: IndiceMunicipios | null; 
 }
 
 function TelaInicio({
-  grupos, porMunicipio, indice, onAbrir, onTodos,
+  grupos, porMunicipio, indice, bloqueados, sincronizadoAte, onAbrir, onTodos, onBloqueados,
 }: {
   grupos: Grupo[]
   porMunicipio: Map<number, Grupo[]>
   indice: IndiceMunicipios
+  bloqueados: number
+  sincronizadoAte?: string
   onAbrir: (codigo: number) => void
-  onTodos: () => void
+  onTodos: (filtro?: 'visitante') => void
+  onBloqueados: () => void
 }) {
   const ativos = grupos.filter((g) => g.status === 'ativo').length
+  const deVisitantes = grupos.filter((g) => g.origem === 'visitante')
+  const recentes = [...deVisitantes].sort((a, b) => b.cadastradoEm.localeCompare(a.cadastradoEm) || b.id.localeCompare(a.id)).slice(0, 6)
   const cidades = [...porMunicipio.entries()]
     .map(([codigo, lista]) => ({ m: indice.porCodigo.get(codigo), lista }))
     .filter((x): x is { m: Municipio; lista: Grupo[] } => !!x.m)
@@ -331,12 +368,48 @@ function TelaInicio({
       <dl className="numeros adm-numeros">
         <div><dt>Grupos</dt><dd>{grupos.length}</dd></div>
         <div><dt>Ativos</dt><dd>{ativos}</dd></div>
-        <div><dt>Inativos</dt><dd>{grupos.length - ativos}</dd></div>
+        <div><dt>De visitantes</dt><dd>{deVisitantes.length}</dd></div>
         <div><dt>Cidades</dt><dd>{cidades.length}</dd></div>
       </dl>
+      <p className="adm-sinc">
+        Indicações publicadas automaticamente a cada ~10 min.
+        {sincronizadoAte && <> Última lida: {new Date(sincronizadoAte).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.</>}
+        {bloqueados > 0 && (
+          <>
+            {' '}
+            <button className="adm-link adm-link--inline" onClick={onBloqueados}>
+              {bloqueados} link(s) bloqueado(s)
+            </button>
+          </>
+        )}
+      </p>
+
+      {recentes.length > 0 && (
+        <>
+          <div className="adm-secao">
+            <h2>Chegaram de visitantes</h2>
+            <button className="adm-link" onClick={() => onTodos('visitante')}>Ver todos</button>
+          </div>
+          <ul className="adm-tabela adm-recentes">
+            {recentes.map((g) => (
+              <li key={g.id}>
+                <button onClick={() => onAbrir(g.municipioIbge)}>
+                  <strong>{g.nome}</strong>
+                  <span>
+                    {g.municipio} - {g.uf} · {new Date(`${g.cadastradoEm}T12:00:00`).toLocaleDateString('pt-BR')}
+                    {g.verificado === false && ' · não verificado'}
+                  </span>
+                  <span className={`adm-status adm-status--${g.status}`}>{g.status}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       <div className="adm-secao">
         <h2>Cidades com grupos</h2>
-        {grupos.length > 0 && <button className="adm-link" onClick={onTodos}>Ver todos os grupos</button>}
+        {grupos.length > 0 && <button className="adm-link" onClick={() => onTodos()}>Ver todos os grupos</button>}
       </div>
       {cidades.length === 0 ? (
         <div className="vazio">
@@ -365,12 +438,49 @@ function TelaInicio({
   )
 }
 
-function TelaTodos({ grupos, onVoltar, onAbrir }: { grupos: Grupo[]; onVoltar: () => void; onAbrir: (codigo: number) => void }) {
+function TelaBloqueados({
+  bloqueados, salvando, onVoltar, onDesbloquear,
+}: {
+  bloqueados: LinkBloqueado[]
+  salvando: boolean
+  onVoltar: () => void
+  onDesbloquear: (link: string) => void
+}) {
+  return (
+    <>
+      <button className="voltar" onClick={onVoltar}>‹ Início</button>
+      <h1 className="painel__titulo">Links bloqueados</h1>
+      <p className="painel__texto">Grupos que você excluiu. Eles não voltam ao mapa mesmo que alguém indique de novo.</p>
+      {bloqueados.length === 0 ? (
+        <div className="vazio"><p>Nenhum link bloqueado.</p></div>
+      ) : (
+        <ul className="grupos adm-grupos">
+          {[...bloqueados].reverse().map((b) => (
+            <li key={b.link} className="grupo">
+              <h3 className="grupo__nome">{b.nome ?? 'Grupo sem nome'}</h3>
+              <p className="grupo__meta">
+                {b.municipio ? `${b.municipio} - ${b.uf} · ` : ''}bloqueado em {new Date(`${b.em}T12:00:00`).toLocaleDateString('pt-BR')}
+              </p>
+              <span className="adm-link-grupo">{b.link.replace('https://', '')}</span>
+              <div className="adm-acoes adm-acoes--uma">
+                <button onClick={() => onDesbloquear(b.link)} disabled={salvando}>Desbloquear</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+function TelaTodos({ grupos, filtroInicial, onVoltar, onAbrir }: { grupos: Grupo[]; filtroInicial?: 'visitante'; onVoltar: () => void; onAbrir: (codigo: number) => void }) {
   const [filtro, setFiltro] = useState('')
-  const [status, setStatus] = useState<'todos' | StatusGrupo>('todos')
+  const [status, setStatus] = useState<'todos' | StatusGrupo | 'visitante'>(filtroInicial ?? 'todos')
   const t = normalizar(filtro)
   const lista = grupos.filter(
-    (g) => (status === 'todos' || g.status === status) && (!t || normalizar(`${g.nome} ${g.municipio} ${g.uf} ${g.link}`).includes(t)),
+    (g) =>
+      (status === 'todos' || (status === 'visitante' ? g.origem === 'visitante' : g.status === status)) &&
+      (!t || normalizar(`${g.nome} ${g.municipio} ${g.uf} ${g.link}`).includes(t)),
   )
   return (
     <>
@@ -378,9 +488,9 @@ function TelaTodos({ grupos, onVoltar, onAbrir }: { grupos: Grupo[]; onVoltar: (
       <h1 className="painel__titulo">Todos os grupos</h1>
       <input className="adm-filtro" type="search" placeholder="Filtrar por nome, cidade ou link" value={filtro} onChange={(e) => setFiltro(e.target.value)} />
       <div className="chips adm-chips">
-        {(['todos', 'ativo', 'inativo'] as const).map((s) => (
+        {(['todos', 'ativo', 'inativo', 'visitante'] as const).map((s) => (
           <button key={s} className={`chip${status === s ? ' is-ativo' : ''}`} onClick={() => setStatus(s)}>
-            {s === 'todos' ? 'Todos' : s === 'ativo' ? 'Ativos' : 'Inativos'}
+            {{ todos: 'Todos', ativo: 'Ativos', inativo: 'Inativos', visitante: 'De visitantes' }[s]}
           </button>
         ))}
       </div>
@@ -433,6 +543,12 @@ function TelaCidade({
               <h3 className="grupo__nome">{g.nome}</h3>
               <span className={`adm-status adm-status--${g.status}`}>{g.status === 'ativo' ? 'Ativo' : 'Inativo'}</span>
             </div>
+            {(g.origem === 'visitante' || g.verificado === false) && (
+              <p className="adm-selos">
+                {g.origem === 'visitante' && <span className="adm-selo-mini">Enviado por visitante</span>}
+                {g.verificado === false && <span className="adm-selo-mini adm-selo-mini--alerta">Convite não verificado</span>}
+              </p>
+            )}
             <p className="grupo__meta">
               {NOMES_CATEGORIA[g.categoria] ?? g.categoria} · cadastrado em {new Date(`${g.cadastradoEm}T12:00:00`).toLocaleDateString('pt-BR')}
             </p>
@@ -440,7 +556,7 @@ function TelaCidade({
             <a className="adm-link-grupo" href={g.link} target="_blank" rel="noopener noreferrer">{g.link.replace('https://', '')}</a>
             {confirmando === g.id ? (
               <div className="adm-confirmar">
-                <span>Excluir “{g.nome}” de vez?</span>
+                <span>Excluir “{g.nome}” e bloquear o link? Ele não volta mesmo se indicarem de novo.</span>
                 <button className="botao botao--perigo" disabled={salvando} onClick={() => { setConfirmando(null); onExcluir(g) }}>Excluir</button>
                 <button className="botao botao--neutro" onClick={() => setConfirmando(null)}>Cancelar</button>
               </div>

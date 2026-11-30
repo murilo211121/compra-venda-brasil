@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { enviarSugestao, linkFormularioPreenchido, type DadosSugestao, type TipoSugestao } from '../config'
-import type { Municipio } from '../types'
+import type { Grupo, Municipio } from '../types'
 import Compartilhar from './Compartilhar'
 import { mensagem, urlCidade } from '../lib/compartilhar'
 
@@ -10,16 +10,21 @@ const MAX_COMENTARIO = 500
 const TEMPO_MINIMO_MS = 3000
 const CHAVE_ENVIOS = 'cvb:sugestoes'
 
+const MOTIVOS = ['Link não funciona', 'Não é de compra e venda', 'Golpe ou spam', 'Conteúdo impróprio']
+
 interface Props {
   municipio: Municipio
   tipoInicial: TipoSugestao
+  /** Grupo denunciado (quando tipoInicial = 'denuncia') */
+  grupo?: Grupo
   aberto: boolean
   onFechar: () => void
 }
 
 type Estado = 'editando' | 'enviando' | 'enviado' | 'erro'
 
-export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: Props) {
+export default function Sugestao({ municipio, tipoInicial, grupo, aberto, onFechar }: Props) {
+  const denuncia = tipoInicial === 'denuncia'
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
   const [tipo, setTipo] = useState<TipoSugestao>(tipoInicial)
@@ -46,7 +51,7 @@ export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: P
     cidade: municipio.nome,
     uf: municipio.uf,
     codigoIbge: municipio.codigo,
-    link: tipo === 'indicacao' ? link.trim() : '',
+    link: tipo === 'indicacao' ? link.trim() : denuncia ? (grupo?.link ?? '') : '',
     comentario: comentario.trim(),
     contato: contato.trim(),
   })
@@ -58,6 +63,9 @@ export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: P
     }
     if (tipo === 'pedido' && comentario.trim().length < 3) {
       e.comentario = 'Conte rapidinho o que você procura (ex.: bairro, tipo de produto).'
+    }
+    if (denuncia && comentario.trim().length < 3) {
+      e.comentario = 'Escolha um motivo ou conte o que aconteceu.'
     }
     setErros(e)
     return Object.keys(e).length === 0
@@ -125,14 +133,21 @@ export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: P
             <div className="sugestao__ok-icone" aria-hidden="true">
               ✓
             </div>
-            <h2 id={`${id}-titulo`}>Recebemos sua sugestão!</h2>
+            <h2 id={`${id}-titulo`}>
+              {denuncia ? 'Denúncia recebida' : tipo === 'indicacao' ? 'Pronto, grupo enviado!' : 'Recebemos seu pedido!'}
+            </h2>
             <p>
-              {tipo === 'pedido'
-                ? `Vamos procurar um grupo para ${municipio.nome}. Quando ele entrar no mapa, aparece aqui.`
-                : `Obrigado! Vamos conferir o grupo e, se estiver tudo certo, ele aparece no mapa de ${municipio.nome}.`}
+              {denuncia
+                ? 'Obrigado por avisar. Vamos olhar esse grupo e tirá-lo do mapa se houver problema.'
+                : tipo === 'pedido'
+                  ? `Vamos procurar um grupo para ${municipio.nome}. Quando ele entrar no mapa, aparece aqui.`
+                  : `Ele entra no mapa de ${municipio.nome} automaticamente em até 15 minutos.`}
             </p>
+            {!denuncia && (
+              <>
             <p className="sugestao__chamada">
-              <strong>Agora chame seus vizinhos!</strong> Quanto mais gente pedir, mais rápido {municipio.nome} ganha grupos.
+              <strong>Agora chame seus vizinhos!</strong>{' '}
+              {tipo === 'pedido' ? `Quanto mais gente pedir, mais rápido ${municipio.nome} ganha grupos.` : 'Divulgue o grupo e o mapa da cidade.'}
             </p>
             <Compartilhar
               texto={mensagem(tipo === 'pedido' ? 'pediu-grupo' : 'indicou-grupo', { municipio })}
@@ -140,6 +155,8 @@ export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: P
               rotulo="Compartilhar no WhatsApp"
               variante="destaque"
             />
+              </>
+            )}
             <button className="botao botao--neutro botao--largo sugestao__voltar" type="button" onClick={fechar}>
               Voltar ao mapa
             </button>
@@ -149,8 +166,24 @@ export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: P
             <p className="painel__sobretitulo">
               {municipio.nome} · {municipio.uf}
             </p>
-            <h2 id={`${id}-titulo`}>Sugestão para {municipio.nome}</h2>
+            <h2 id={`${id}-titulo`}>{denuncia ? `Denunciar “${grupo?.nome ?? 'grupo'}”` : `Sugestão para ${municipio.nome}`}</h2>
 
+            {denuncia && (
+              <div className="motivos" role="group" aria-label="Motivo">
+                {MOTIVOS.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`chip chip--nome${comentario.startsWith(m) ? ' is-ativo' : ''}`}
+                    onClick={() => setComentario((c) => (c.startsWith(m) ? c : `${m}. ${c.replace(/^[^.]*\.\s*/, '')}`.trim()))}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {!denuncia && (
             <fieldset className="sugestao__tipos">
               <legend className="visualmente-oculto">O que você quer fazer?</legend>
               <label className={tipo === 'pedido' ? 'is-ativo' : ''}>
@@ -164,6 +197,7 @@ export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: P
                 <span>Indique um grupo que já existe</span>
               </label>
             </fieldset>
+            )}
 
             {tipo === 'indicacao' && (
               <div className="campo">
@@ -189,14 +223,16 @@ export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: P
 
             <div className="campo">
               <label htmlFor={`${id}-comentario`}>
-                {tipo === 'pedido' ? 'Comentário' : 'Comentário (opcional)'}
+                {denuncia ? 'O que aconteceu?' : tipo === 'pedido' ? 'Comentário' : 'Comentário (opcional)'}
               </label>
               <textarea
                 id={`${id}-comentario`}
                 rows={3}
                 maxLength={MAX_COMENTARIO}
                 placeholder={
-                  tipo === 'pedido'
+                  denuncia
+                    ? 'Ex.: o link não abre / pediram pagamento adiantado.'
+                    : tipo === 'pedido'
                     ? 'Ex.: Moro no bairro Centro e procuro um grupo de desapegos.'
                     : 'Ex.: Grupo ativo, com mais de 500 pessoas.'
                 }
@@ -252,10 +288,12 @@ export default function Sugestao({ municipio, tipoInicial, aberto, onFechar }: P
             )}
 
             <button className="botao botao--largo" type="submit" disabled={estado === 'enviando'}>
-              {estado === 'enviando' ? 'Enviando…' : 'Enviar sugestão'}
+              {estado === 'enviando' ? 'Enviando…' : denuncia ? 'Enviar denúncia' : tipo === 'indicacao' ? 'Publicar grupo' : 'Enviar pedido'}
             </button>
             <p className="nota">
-              Sua sugestão é revisada antes de qualquer grupo entrar no mapa. Não compartilhamos seu contato.
+              {tipo === 'indicacao'
+                ? 'O grupo entra no mapa automaticamente. Indique só grupos públicos de compra e venda; grupos com problema são removidos.'
+                : 'Não compartilhamos seu contato.'}
             </p>
           </form>
         )}

@@ -115,7 +115,9 @@ if (!args.sim) {
   const ok = (await perguntar('Salvar? (s/n)', 's')).toLowerCase()
   if (!ok.startsWith('s')) sair('Cancelado.', 0)
 }
-base.grupos.push(grupo)
+base.grupos.push({ ...grupo, origem: 'admin' })
+// Adicionar manualmente um link bloqueado = desbloquear
+if (base.bloqueados) base.bloqueados = base.bloqueados.filter((b) => b.link !== grupo.link)
 const erros = validarBase(base, municipios)
 if (erros.length) sair('Não salvei, a base ficaria inválida:\n- ' + erros.join('\n- '))
 salvarGrupos(base)

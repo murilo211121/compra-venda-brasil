@@ -21,11 +21,12 @@ export const FORMULARIO_SUGESTAO = {
   },
 }
 
-export type TipoSugestao = 'pedido' | 'indicacao'
+export type TipoSugestao = 'pedido' | 'indicacao' | 'denuncia'
 
 export const ROTULO_TIPO: Record<TipoSugestao, string> = {
   pedido: 'Pedido de grupo',
   indicacao: 'Indicação de grupo',
+  denuncia: 'Denúncia de grupo',
 }
 
 export interface DadosSugestao {

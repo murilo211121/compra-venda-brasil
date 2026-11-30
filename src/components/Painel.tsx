@@ -70,8 +70,8 @@ export default function Painel(props: Props) {
   const { alturaRef, sinalRecolher } = props
   const celular = useCelular()
   const alturaJanela = useAlturaJanela()
-  const [sugestao, setSugestao] = useState<{ municipio: Municipio; tipo: TipoSugestao } | null>(null)
-  const c = montarConteudo(props, (municipio, tipo) => setSugestao({ municipio, tipo }))
+  const [sugestao, setSugestao] = useState<{ municipio: Municipio; tipo: TipoSugestao; grupo?: Grupo } | null>(null)
+  const c = montarConteudo(props, (municipio, tipo, grupo) => setSugestao({ municipio, tipo, grupo }))
 
   // ---------- Alturas do painel (celular) ----------
   const [altura, setAltura] = useState<AlturaPainel>(c.alturaInicial)
@@ -200,9 +200,10 @@ export default function Painel(props: Props) {
       </div>
       {sugestao && (
         <Sugestao
-          key={`${sugestao.municipio.codigo}-${sugestao.tipo}`}
+          key={`${sugestao.municipio.codigo}-${sugestao.tipo}-${sugestao.grupo?.id ?? ''}`}
           municipio={sugestao.municipio}
           tipoInicial={sugestao.tipo}
+          grupo={sugestao.grupo}
           aberto
           onFechar={() => setSugestao(null)}
         />
@@ -213,7 +214,9 @@ export default function Painel(props: Props) {
 
 // ---------------------------------------------------------------------------
 
-function montarConteudo(p: Props, abrirSugestao: (m: Municipio, t: TipoSugestao) => void): Conteudo {
+type AbrirSugestao = (m: Municipio, t: TipoSugestao, g?: Grupo) => void
+
+function montarConteudo(p: Props, abrirSugestao: AbrirSugestao): Conteudo {
   const estado = ESTADOS.find((e) => e.sigla === p.ufSelecionada)
   const municipio = p.municipioSelecionado ? p.indice?.porCodigo.get(p.municipioSelecionado) : undefined
   if (estado && municipio) return conteudoCidade(p, estado, municipio, abrirSugestao)
@@ -407,7 +410,7 @@ function conteudoCidade(
   p: Props,
   estado: Estado,
   municipio: Municipio,
-  abrirSugestao: (m: Municipio, t: TipoSugestao) => void,
+  abrirSugestao: AbrirSugestao,
 ): Conteudo {
   const lista = p.grupos.porMunicipio.get(municipio.codigo) ?? []
   const ativas = sugestoesAtivas()
@@ -463,11 +466,14 @@ function conteudoCidade(
           <>
             <ul className="grupos">
               {lista.map((g) => (
-                <CardGrupo key={g.id} grupo={g} />
+                <CardGrupo key={g.id} grupo={g} onDenunciar={ativas ? () => abrirSugestao(municipio, 'denuncia', g) : undefined} />
               ))}
             </ul>
             <Compartilhar texto={textoCompartilhar} link={urlCidade(municipio)} rotulo={`Compartilhar os grupos de ${municipio.nome}`} />
-            <p className="nota">Os grupos são administrados por seus próprios membros, não por este site. Negocie com cuidado.</p>
+            <p className="nota">
+              Grupos indicados pela comunidade e administrados pelos próprios membros, não por este site. Negocie com cuidado e use
+              “Denunciar” se algo estiver errado.
+            </p>
           </>
         ) : (
           <>
@@ -493,7 +499,7 @@ function conteudoCidade(
   }
 }
 
-function CardGrupo({ grupo }: { grupo: Grupo }) {
+function CardGrupo({ grupo, onDenunciar }: { grupo: Grupo; onDenunciar?: () => void }) {
   const data = new Date(`${grupo.cadastradoEm}T12:00:00`)
   return (
     <li className="grupo">
@@ -509,6 +515,11 @@ function CardGrupo({ grupo }: { grupo: Grupo }) {
           {!Number.isNaN(data.getTime()) && <> · desde {data.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })}</>}
         </p>
         {grupo.descricao && <p className="grupo__descricao">{grupo.descricao}</p>}
+        {onDenunciar && (
+          <button className="grupo__denunciar" onClick={onDenunciar}>
+            Denunciar
+          </button>
+        )}
       </div>
       <a className="botao-entrar" href={grupo.link} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Entrar no grupo ${grupo.nome}`}>
         Entrar

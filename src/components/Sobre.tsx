@@ -36,13 +36,13 @@ export default function Sobre({ aberto, onFechar }: Props) {
           <li>Escolha seu estado no mapa ou pela busca.</li>
           <li>Aproxime e selecione a sua cidade.</li>
           <li>Toque em “Entrar no grupo” para abrir o WhatsApp.</li>
-          <li>Sua cidade não tem grupo? Na página dela, peça um grupo para a região ou indique um que você conhece.</li>
+          <li>Conhece um grupo da sua cidade? Use “Indicar”: ele entra no mapa em até 15 minutos. Não tem nenhum? Use “Pedir grupo”.</li>
         </ol>
         <div className="aviso">
           <strong>Importante</strong>
           <ul>
-            <li>O Compra &amp; Venda Brasil não administra nenhum grupo de WhatsApp listado. Todo grupo é revisado antes de entrar no mapa.</li>
-            <li>Entrar em um grupo é decisão sua. Ainda não há verificação dos grupos — desconfie de ofertas boas demais.</li>
+            <li>O Compra &amp; Venda Brasil não administra nenhum grupo de WhatsApp listado. Os grupos são indicados pela comunidade e entram no mapa automaticamente; os que tiverem problema são removidos.</li>
+            <li>Entrar em um grupo é decisão sua. Desconfie de ofertas boas demais e use “Denunciar” no grupo se algo estiver errado.</li>
             <li>Nunca faça pagamentos antecipados a desconhecidos e prefira negociar pessoalmente, em local público.</li>
           </ul>
         </div>

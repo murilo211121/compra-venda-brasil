@@ -106,6 +106,13 @@ export function validarBase(base, municipios) {
     if (!CATEGORIAS.includes(g.categoria)) erros.push(`${onde}: categoria "${g.categoria}" inválida. Use: ${CATEGORIAS.join(', ')}`)
     if (!['ativo', 'inativo'].includes(g.status)) erros.push(`${onde}: status deve ser "ativo" ou "inativo".`)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(g.cadastradoEm ?? '')) erros.push(`${onde}: cadastradoEm deve ser AAAA-MM-DD.`)
+    if (g.origem !== undefined && !['visitante', 'admin'].includes(g.origem)) erros.push(`${onde}: origem deve ser "visitante" ou "admin".`)
   })
+  if (base.bloqueados !== undefined) {
+    if (!Array.isArray(base.bloqueados)) erros.push('"bloqueados" deve ser uma lista.')
+    else base.bloqueados.forEach((b, i) => {
+      if (!LINK_CANONICO.test(b?.link ?? '')) erros.push(`bloqueado #${i + 1}: link inválido "${b?.link}".`)
+    })
+  }
   return erros
 }

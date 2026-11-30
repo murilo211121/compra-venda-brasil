@@ -76,7 +76,18 @@ async def rodar(p, mobile):
         if "várias sugestões" in txt:
             r["limite_ativado_no_envio"] = i + 3; await page.keyboard.press("Escape"); break
         await page.click(".sugestao__ok .botao")
-    # 8) Cidade com grupos: só "Indicar outro"
+    # 8) Denúncia de um grupo (cidade com grupo)
+    await page.route("**/data/grupos.json", lambda r: r.fulfill(json={"versao":1,"atualizadoEm":"2026-11-29","grupos":[{"id":"sc-pescaria-brava-001","nome":"Vendas Pescaria","municipioIbge":4212650,"municipio":"Pescaria Brava","uf":"SC","categoria":"compra-e-venda","link":"https://chat.whatsapp.com/PpPpPpPpPpPpPpPpPpPpPp","cadastradoEm":"2026-11-29","status":"ativo","origem":"visitante"}]}))
+    await page.evaluate("localStorage.clear()")
+    await page.goto("http://localhost:5173/?denuncia=1#/sc/4212650"); await page.wait_for_selector(".grupo__denunciar", timeout=30000)
+    await page.click(".grupo__denunciar"); await page.wait_for_selector("dialog.sugestao[open]")
+    r["denuncia_titulo"] = await page.locator("dialog.sugestao h2").inner_text()
+    await page.click("dialog.sugestao button[type=submit]")
+    r["denuncia_sem_motivo"] = await page.locator("dialog.sugestao .campo__erro").first.inner_text()
+    await page.click("dialog .motivos button:has-text('Golpe ou spam')"); await page.wait_for_timeout(3100)
+    await page.click("dialog.sugestao button[type=submit]"); await page.wait_for_selector(".sugestao__ok")
+    r["denuncia_ok"] = await page.locator(".sugestao__ok h2").inner_text()
+    r["denuncia_enviada"] = envios[-1]
     r["erros"] = erros
     await b.close(); return r
 async def main():

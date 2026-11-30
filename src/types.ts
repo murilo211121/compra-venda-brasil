@@ -55,10 +55,26 @@ export interface Grupo {
   /** Data ISO (AAAA-MM-DD) */
   cadastradoEm: string
   status: StatusGrupo
+  /** 'visitante' = publicado automaticamente a partir de uma indicação */
+  origem?: 'visitante' | 'admin'
+  /** false quando não foi possível confirmar o convite no WhatsApp */
+  verificado?: boolean
+}
+
+/** Link removido pelo administrador: a sincronização nunca o publica de novo */
+export interface LinkBloqueado {
+  link: string
+  em: string
+  nome?: string
+  municipio?: string
+  uf?: string
 }
 
 export interface BaseGrupos {
   versao: number
   atualizadoEm: string
   grupos: Grupo[]
+  bloqueados?: LinkBloqueado[]
+  /** Carimbo da última indicação lida da planilha (ISO) */
+  sincronizadoAte?: string
 }

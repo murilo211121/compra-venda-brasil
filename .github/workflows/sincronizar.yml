@@ -1,0 +1,65 @@
+# Publica automaticamente os grupos indicados pelos visitantes (sem aprovação prévia).
+# A cada 10 minutos: lê a aba pública da planilha, valida, confere no WhatsApp, grava e publica o site.
+# Para rodar na hora: aba Actions > "Publicar indicações de visitantes" > Run workflow.
+name: Publicar indicações de visitantes
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sincronizar-indicacoes
+  cancel-in-progress: false
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      publicar: ${{ steps.commit.outputs.publicar }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ler indicações e atualizar grupos.json
+        run: node scripts/sincronizar-indicacoes.mjs
+      - name: Gravar no repositório
+        id: commit
+        run: |
+          if git diff --quiet -- public/data/grupos.json; then
+            echo "Nada novo."
+            echo "publicar=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/grupos.json
+          git commit -m "Publica indicações de visitantes"
+          for tentativa in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              echo "publicar=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "Não consegui gravar (o arquivo mudou ao mesmo tempo). A próxima rodada tenta de novo."
+          exit 1
+
+  publicar:
+    needs: sincronizar
+    if: needs.sincronizar.outputs.publicar == 'true'
+    uses: ./.github/workflows/publicar.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

@@ -45,6 +45,40 @@ src/types.ts                  tipos (Estado, Grupo, BaseGrupos)
 testes/navegador.py           teste ponta a ponta com Playwright (desktop + celular)
 ```
 
+## Indicações publicadas automaticamente (sem aprovação)
+
+Quando um visitante usa **Indicar** numa cidade, o grupo entra no mapa sozinho em até ~15 minutos:
+
+```
+Visitante indica  ->  planilha do Google Form  ->  GitHub (a cada 10 min) valida e confere no WhatsApp  ->  site publicado
+```
+
+O sincronizador (`scripts/sincronizar-indicacoes.mjs`, workflow `.github/workflows/sincronizar.yml`):
+- lê só as linhas "Indicação de grupo" mais novas que a última leitura (`sincronizadoAte` no grupos.json);
+- aceita apenas convites `chat.whatsapp.com`, cidade válida (código IBGE), sem duplicados;
+- abre o convite no WhatsApp: se ele está expirado, ignora; se existe, usa o **nome real do grupo**;
+  se o WhatsApp não responder, publica com nome genérico e marca "não verificado" no painel;
+- limites por rodada: 40 grupos no total, 5 por cidade;
+- ignora links da lista `bloqueados`.
+
+**Você remove pelo painel admin:** "Excluir" tira o grupo e bloqueia o link, então ele não volta mesmo que alguém indique de novo.
+A tela "Links bloqueados" permite desbloquear. O painel mostra os grupos que chegaram de visitantes e marca os não verificados.
+Visitantes podem **denunciar** um grupo (motivo + link); a denúncia chega na planilha e no seu e-mail.
+
+### Configurar a leitura da planilha (uma vez)
+
+A planilha tem o contato das pessoas, então **não publique a aba de respostas**. Crie uma aba só com o necessário:
+
+1. Na planilha das respostas, crie uma aba nova chamada `Publico`.
+2. Na célula A1 dessa aba, cole (troque o nome da aba se a sua for diferente):
+   `=QUERY('Respostas ao formulário 1'!A:F; "select A, B, C, D, E, F where B = 'Indicação de grupo'"; 1)`
+   (colunas: carimbo, Tipo, Cidade, UF, IBGE, Link; sem Contato e Comentário)
+3. Arquivo > Compartilhar > Publicar na Web > escolha a aba `Publico` e o formato **CSV** > Publicar. Copie o link.
+4. Cole o link em `scripts/sincronizacao.json` (`"csvUrl"`).
+
+Observações do GitHub: execuções agendadas podem atrasar alguns minutos em horários de pico; e, em repositórios
+públicos sem nenhuma atividade por 60 dias, o GitHub desativa o agendamento (avisa por e-mail; basta reativar em Actions).
+
 ## Como os grupos entram no site
 
 Só o administrador cadastra grupos. Na página de cada cidade, o visitante pode:

@@ -36,6 +36,28 @@
       "status": "ativo"
     },
     {
+      "id": "pr-londrina-001",
+      "nome": "Compra e venda — Londrina PR 01",
+      "municipioIbge": 4113700,
+      "municipio": "Londrina",
+      "uf": "PR",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/KxIu8cnSZOKCIDIqAUjGlZ",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "pr-maringa-001",
+      "nome": "Compra e venda — Maringá PR 01",
+      "municipioIbge": 4115200,
+      "municipio": "Maringá",
+      "uf": "PR",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/CA6XIQMTk1sHkgZ8Ox5tlS",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
       "id": "rj-duque-de-caxias-001",
       "nome": "Compra e venda — Duque de Caxias RJ 01",
       "municipioIbge": 3301702,
@@ -80,6 +102,17 @@
       "status": "ativo"
     },
     {
+      "id": "rs-caxias-do-sul-001",
+      "nome": "Compra e venda — Caxias do Sul RS 01",
+      "municipioIbge": 4305108,
+      "municipio": "Caxias do Sul",
+      "uf": "RS",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/LD40VH7GH2q4RQEJmTi4Mc",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
       "id": "rs-porto-alegre-001",
       "nome": "Compra e venda — Porto Alegre RS 01",
       "municipioIbge": 4314902,
@@ -91,6 +124,17 @@
       "status": "ativo"
     },
     {
+      "id": "sc-blumenau-001",
+      "nome": "Compra e venda — Blumenau SC 01",
+      "municipioIbge": 4202404,
+      "municipio": "Blumenau",
+      "uf": "SC",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/JvIHHWjJqG4ALXz0P86Tlr",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
       "id": "sc-florianopolis-001",
       "nome": "Compra e venda — Florianópolis SC 01",
       "municipioIbge": 4205407,
@@ -98,6 +142,17 @@
       "uf": "SC",
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/IfHdZbdd89b4oDm48wlDIz",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "sc-joinville-001",
+      "nome": "Compra e venda — Joinville SC 01",
+      "municipioIbge": 4209102,
+      "municipio": "Joinville",
+      "uf": "SC",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/Bom5blMe2jk0ThFi2Vx0hY",
       "cadastradoEm": "2026-12-11",
       "status": "ativo"
     },

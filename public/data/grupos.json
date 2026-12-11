@@ -1,5 +1,61 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-11-29",
-  "grupos": []
+  "atualizadoEm": "2026-12-10",
+  "grupos": [
+    {
+      "id": "es-vitoria-001",
+      "nome": "Compra e venda — Vitória ES 01",
+      "municipioIbge": 3205309,
+      "municipio": "Vitória",
+      "uf": "ES",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/JjTeLhghGeQLZ2Ea6YcQt2",
+      "cadastradoEm": "2026-12-10",
+      "status": "ativo"
+    },
+    {
+      "id": "mg-belo-horizonte-001",
+      "nome": "Compra e venda — Belo Horizonte MG 01",
+      "municipioIbge": 3106200,
+      "municipio": "Belo Horizonte",
+      "uf": "MG",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/EcF7eCKQbLOF5rfDUws7up",
+      "cadastradoEm": "2026-12-10",
+      "status": "ativo"
+    },
+    {
+      "id": "rj-rio-de-janeiro-001",
+      "nome": "Compra e venda — Rio de Janeiro RJ 01",
+      "municipioIbge": 3304557,
+      "municipio": "Rio de Janeiro",
+      "uf": "RJ",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/JtdE7SXXgO27Jx3piqFJW3",
+      "cadastradoEm": "2026-12-10",
+      "status": "ativo"
+    },
+    {
+      "id": "sp-guarulhos-001",
+      "nome": "Compra e venda — Guarulhos SP 01",
+      "municipioIbge": 3518800,
+      "municipio": "Guarulhos",
+      "uf": "SP",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/BWxWxZag8FE24w22AKzi20",
+      "cadastradoEm": "2026-12-10",
+      "status": "ativo"
+    },
+    {
+      "id": "sp-sao-paulo-001",
+      "nome": "Compra e venda — São Paulo SP 01",
+      "municipioIbge": 3550308,
+      "municipio": "São Paulo",
+      "uf": "SP",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/KbKjFnfL9STJP6YU7ZYP3j",
+      "cadastradoEm": "2026-12-10",
+      "status": "ativo"
+    }
+  ]
 }

@@ -58,6 +58,17 @@
       "status": "ativo"
     },
     {
+      "id": "pr-ponta-grossa-001",
+      "nome": "Compra e venda — Ponta Grossa PR 01",
+      "municipioIbge": 4119905,
+      "municipio": "Ponta Grossa",
+      "uf": "PR",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/Ftryd8R8rkoKirmsXpFBP7",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
       "id": "rj-duque-de-caxias-001",
       "nome": "Compra e venda — Duque de Caxias RJ 01",
       "municipioIbge": 3301702,

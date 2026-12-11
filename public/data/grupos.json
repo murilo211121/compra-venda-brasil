@@ -25,6 +25,39 @@
       "status": "ativo"
     },
     {
+      "id": "pr-curitiba-001",
+      "nome": "Compra e venda — Curitiba PR 01",
+      "municipioIbge": 4106902,
+      "municipio": "Curitiba",
+      "uf": "PR",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/HVjwCk0VS367O6siV5LdNC",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "rj-duque-de-caxias-001",
+      "nome": "Compra e venda — Duque de Caxias RJ 01",
+      "municipioIbge": 3301702,
+      "municipio": "Duque de Caxias",
+      "uf": "RJ",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/CbCZQ73qmk2Aq6Hpj6jFXG",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "rj-nova-iguacu-001",
+      "nome": "Compra e venda — Nova Iguaçu RJ 01",
+      "municipioIbge": 3303500,
+      "municipio": "Nova Iguaçu",
+      "uf": "RJ",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/BWtN81iCuwOIfVgu4HTL3a",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
       "id": "rj-rio-de-janeiro-001",
       "nome": "Compra e venda — Rio de Janeiro RJ 01",
       "municipioIbge": 3304557,
@@ -43,6 +76,17 @@
       "uf": "RJ",
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/GUSRAS3byDK8OYabzNGNi1",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "rs-porto-alegre-001",
+      "nome": "Compra e venda — Porto Alegre RS 01",
+      "municipioIbge": 4314902,
+      "municipio": "Porto Alegre",
+      "uf": "RS",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/Eum89j5XD28DIJw04nwOvC",
       "cadastradoEm": "2026-12-11",
       "status": "ativo"
     },
@@ -66,6 +110,17 @@
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/BWxWxZag8FE24w22AKzi20",
       "cadastradoEm": "2026-12-10",
+      "status": "ativo"
+    },
+    {
+      "id": "sp-sao-bernardo-do-campo-001",
+      "nome": "Compra e venda — São Bernardo do Campo SP 01",
+      "municipioIbge": 3548708,
+      "municipio": "São Bernardo do Campo",
+      "uf": "SP",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/EHOqooIB0YyDiOLg7Ztpa6",
+      "cadastradoEm": "2026-12-11",
       "status": "ativo"
     },
     {

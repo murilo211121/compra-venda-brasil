@@ -91,6 +91,17 @@
       "status": "ativo"
     },
     {
+      "id": "sc-florianopolis-001",
+      "nome": "Compra e venda — Florianópolis SC 01",
+      "municipioIbge": 4205407,
+      "municipio": "Florianópolis",
+      "uf": "SC",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/IfHdZbdd89b4oDm48wlDIz",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
       "id": "sp-campinas-001",
       "nome": "Compra e venda — Campinas SP 01",
       "municipioIbge": 3509502,

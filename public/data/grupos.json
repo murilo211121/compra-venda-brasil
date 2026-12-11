@@ -3,6 +3,39 @@
   "atualizadoEm": "2026-12-11",
   "grupos": [
     {
+      "id": "am-manaus-001",
+      "nome": "Compra e venda — Manaus AM 01",
+      "municipioIbge": 1302603,
+      "municipio": "Manaus",
+      "uf": "AM",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/GhEaOH4Ifex8aCsvex8QsN",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "ba-salvador-001",
+      "nome": "Compra e venda — Salvador BA 01",
+      "municipioIbge": 2927408,
+      "municipio": "Salvador",
+      "uf": "BA",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/DLBWzjxE5nV5qWz6iRQ9d4",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "ce-fortaleza-001",
+      "nome": "Compra e venda — Fortaleza CE 01",
+      "municipioIbge": 2304400,
+      "municipio": "Fortaleza",
+      "uf": "CE",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/KCRRscIcOZh9UVeHru8Vq4",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
       "id": "df-brasilia-001",
       "nome": "Compra e venda — Brasília DF 01",
       "municipioIbge": 5300108,
@@ -25,6 +58,17 @@
       "status": "ativo"
     },
     {
+      "id": "go-goiania-001",
+      "nome": "Compra e venda — Goiânia GO 01",
+      "municipioIbge": 5208707,
+      "municipio": "Goiânia",
+      "uf": "GO",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/BdVcFjqL8uH5ShURoGVqe9",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
       "id": "mg-belo-horizonte-001",
       "nome": "Compra e venda — Belo Horizonte MG 01",
       "municipioIbge": 3106200,
@@ -33,6 +77,17 @@
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/EcF7eCKQbLOF5rfDUws7up",
       "cadastradoEm": "2026-12-10",
+      "status": "ativo"
+    },
+    {
+      "id": "pe-recife-001",
+      "nome": "Compra e venda — Recife PE 01",
+      "municipioIbge": 2611606,
+      "municipio": "Recife",
+      "uf": "PE",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/EYLju7xcHHUDdC5m6YQztK",
+      "cadastradoEm": "2026-12-11",
       "status": "ativo"
     },
     {

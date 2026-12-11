@@ -1,5 +1,5 @@
 import type { Feature, Polygon, MultiPolygon, Position } from 'geojson'
-import { carregarLimitesUF, type IndiceMunicipios } from './municipios'
+import { carregarEstados, carregarLimitesUF, type IndiceMunicipios } from './municipios'
 
 export class ErroLocalizacao extends Error {}
 
@@ -41,7 +41,9 @@ function contem(f: Feature, ponto: number[]): boolean {
 
 /**
  * Descobre o município onde o aparelho está. A posição é usada só aqui, no aparelho; nada é enviado.
- * 1) acha as sedes municipais mais próximas; 2) confere o polígono nos estados delas (resolve divisas).
+ * 1) descobre o estado pelo contorno dos estados; 2) soma os estados das sedes mais próximas (divisas);
+ * 3) confere o contorno dos municípios desses estados. Assim funciona também em municípios enormes
+ *    (ex.: Altamira/PA), onde as sedes mais próximas podem ser de outro estado.
  */
 export async function acharMeuMunicipio(indice: IndiceMunicipios): Promise<number> {
   const ponto = await posicaoAtual()
@@ -50,8 +52,17 @@ export async function acharMeuMunicipio(indice: IndiceMunicipios): Promise<numbe
     .map((m) => ({ m, d: ((m.lng - ponto[0]) * cosLat) ** 2 + (m.lat - ponto[1]) ** 2 }))
     .sort((a, b) => a.d - b.d)
     .slice(0, 12)
-  if (!proximas.length || proximas[0].d > 25) throw new ErroLocalizacao('Parece que você está fora do Brasil. Busque sua cidade.')
-  const ufs = [...new Set(proximas.map((x) => x.m.uf))].slice(0, 3)
+  let ufsDoPonto: string[] = []
+  try {
+    const estados = await carregarEstados()
+    ufsDoPonto = estados.features.filter((f) => contem(f, ponto)).map((f) => String(f.properties?.sigla))
+  } catch {
+    /* sem o contorno dos estados, usa só as sedes próximas */
+  }
+  if (!ufsDoPonto.length && (!proximas.length || proximas[0].d > 25)) {
+    throw new ErroLocalizacao('Parece que você está fora do Brasil. Busque sua cidade.')
+  }
+  const ufs = [...new Set([...ufsDoPonto, ...proximas.map((x) => x.m.uf).slice(0, 12)])].slice(0, 4)
   for (const uf of ufs) {
     try {
       const { municipios } = await carregarLimitesUF(uf)
@@ -61,5 +72,7 @@ export async function acharMeuMunicipio(indice: IndiceMunicipios): Promise<numbe
       /* segue com a próxima UF */
     }
   }
-  return proximas[0].m.codigo
+  // Ponto numa fresta entre contornos (raro): sede mais próxima, de preferência no estado do ponto
+  const doEstado = ufsDoPonto.length ? proximas.find((x) => ufsDoPonto.includes(x.m.uf)) : undefined
+  return (doEstado ?? proximas[0]).m.codigo
 }

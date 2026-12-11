@@ -1,12 +1,14 @@
 """Etapas em Python do gerar-dados.sh (municípios). Uso: python3 montar-municipios.py <etapa> <pasta_tmp>
 
 Etapas:
-  preparar  -> separa a malha 2010 (detalhada) em vizinhos/resto das 6 cidades criadas depois,
-               e extrai os polígonos dessas 6 cidades da malha mais nova
+  preparar  -> separa a malha 2010 (detalhada) em vizinhos/resto das cidades criadas depois,
+               e extrai os polígonos dessas cidades das malhas mais novas
   juntar    -> junta tudo, coloca sigla da UF e nome atual em cada município
   indice    -> gera public/data/municipios.json (lista para a busca)
 """
 import json
+import sqlite3
+import struct
 import sys
 
 etapa, tmp = sys.argv[1], sys.argv[2]
@@ -14,6 +16,8 @@ UFS = json.load(open("scripts/ufs.json", encoding="utf-8"))
 
 # Municípios instalados depois da malha de 2010 (polígono vem da malha mais nova)
 NOVOS = ["1504752", "2206720", "4212650", "4220000", "4314548", "5006275"]
+# Municípios mais novos que o pacote acima: polígono da malha IBGE 2024 publicada pelo geobr (Ipea)
+NOVOS_2024 = ["5101837"]  # Boa Esperança do Norte (MT), instalado em 2025
 # Nomes atuais oficiais que a lista de origem ainda traz com o nome antigo
 RENOMEADOS = {2401305: ("Campo Grande", "Augusto Severo"), 2405306: ("Boa Saúde", "Januário Cicco")}
 
@@ -36,6 +40,56 @@ def bbox(geom):
     return min(xs), min(ys), max(xs), max(ys)
 
 
+def ler_wkb(b, i=0):
+    """Lê geometria WKB (Polygon/MultiPolygon) e devolve (geojson, posição)."""
+    ordem = "<" if b[i] == 1 else ">"
+    tipo = struct.unpack_from(ordem + "I", b, i + 1)[0] % 1000
+    i += 5
+
+    def anel(i):
+        n = struct.unpack_from(ordem + "I", b, i)[0]
+        i += 4
+        pts = [list(struct.unpack_from(ordem + "dd", b, i + k * 16)) for k in range(n)]
+        return [[round(x, 6), round(y, 6)] for x, y in pts], i + n * 16
+
+    def poligono(i):
+        n = struct.unpack_from(ordem + "I", b, i)[0]
+        i += 4
+        aneis = []
+        for _ in range(n):
+            r, i = anel(i)
+            aneis.append(r)
+        return aneis, i
+
+    if tipo == 3:
+        p, i = poligono(i)
+        return {"type": "Polygon", "coordinates": p}, i
+    if tipo == 6:
+        n = struct.unpack_from(ordem + "I", b, i)[0]
+        i += 4
+        partes = []
+        for _ in range(n):
+            g, i = ler_wkb(b, i)
+            partes.append(g["coordinates"])
+        return {"type": "MultiPolygon", "coordinates": partes}, i
+    raise ValueError(f"tipo WKB não suportado: {tipo}")
+
+
+def ler_gpkg(caminho, codigos):
+    """Extrai municípios de um GeoPackage do geobr (cabeçalho GPKG + WKB, SIRGAS 2000 ~ WGS84)."""
+    con = sqlite3.connect(caminho)
+    tabela = con.execute("select table_name from gpkg_contents where data_type='features'").fetchone()[0]
+    saida = []
+    for codigo, blob in con.execute(f"select code_muni, geom from '{tabela}'"):
+        if str(int(codigo)) not in codigos:
+            continue
+        flags = blob[3]
+        tam_envelope = {0: 0, 1: 32, 2: 48, 3: 48, 4: 64}[(flags >> 1) & 7]
+        geom, _ = ler_wkb(blob, 8 + tam_envelope)
+        saida.append({"type": "Feature", "properties": {"codigo": int(codigo)}, "geometry": geom})
+    return saida
+
+
 def fc(features):
     return {"type": "FeatureCollection", "features": features}
 
@@ -43,6 +97,8 @@ def fc(features):
 if etapa == "preparar":
     novo = {x["municipioCodigo"]: x for x in json.load(open(f"{tmp}/pacote/package/municipios-poligonos.json", encoding="utf-8"))}
     novos = [{"type": "Feature", "properties": {"codigo": int(c)}, "geometry": novo[c]["poligono"]} for c in NOVOS]
+    novos += ler_gpkg(f"{tmp}/mt2024.gpkg", set(NOVOS_2024))
+    assert len(novos) == len(NOVOS) + len(NOVOS_2024), "faltou polígono de município novo"
     caixas = [bbox(f["geometry"]) for f in novos]
     vizinhos, resto = [], []
     for f in json.load(open(f"{tmp}/mun2010.json", encoding="utf-8"))["features"]:

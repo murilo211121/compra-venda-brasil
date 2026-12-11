@@ -9,8 +9,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Norte",
     "municipios": 22,
     "rotulo": [
-      -71.439,
-      -8.843
+      -69.496,
+      -9.796
     ],
     "bbox": [
       -73.943,
@@ -26,8 +26,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Nordeste",
     "municipios": 102,
     "rotulo": [
-      -36.495,
-      -9.834
+      -36.471,
+      -9.757
     ],
     "bbox": [
       -38.237,
@@ -60,8 +60,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Norte",
     "municipios": 62,
     "rotulo": [
-      -66.41,
-      -5.541
+      -65.369,
+      -4.216
     ],
     "bbox": [
       -73.801,
@@ -77,8 +77,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Nordeste",
     "municipios": 417,
     "rotulo": [
-      -41.657,
-      -12.345
+      -41.649,
+      -12.346
     ],
     "bbox": [
       -46.615,
@@ -94,8 +94,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Nordeste",
     "municipios": 184,
     "rotulo": [
-      -39.442,
-      -4.977
+      -39.441,
+      -4.978
     ],
     "bbox": [
       -41.423,
@@ -128,8 +128,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Sudeste",
     "municipios": 78,
     "rotulo": [
-      -40.324,
-      -19.145
+      -40.319,
+      -19.23
     ],
     "bbox": [
       -41.875,
@@ -145,11 +145,11 @@ export const ESTADOS: Estado[] = [
     "regiao": "Centro-Oeste",
     "municipios": 246,
     "rotulo": [
-      -50.065,
-      -16.59
+      -49.988,
+      -16.27
     ],
     "bbox": [
-      -53.242,
+      -53.25,
       -19.467,
       -45.927,
       -12.455
@@ -163,13 +163,13 @@ export const ESTADOS: Estado[] = [
     "municipios": 217,
     "rotulo": [
       -45.33,
-      -5.121
+      -5.055
     ],
     "bbox": [
       -48.755,
       -10.258,
       -41.797,
-      -1.518
+      -1.046
     ]
   },
   {
@@ -179,8 +179,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Centro-Oeste",
     "municipios": 142,
     "rotulo": [
-      -55.35,
-      -13.243
+      -56.018,
+      -13.313
     ],
     "bbox": [
       -61.625,
@@ -197,12 +197,12 @@ export const ESTADOS: Estado[] = [
     "municipios": 79,
     "rotulo": [
       -54.911,
-      -20.148
+      -20.147
     ],
     "bbox": [
       -58.131,
       -24.062,
-      -50.934,
+      -50.924,
       -17.171
     ]
   },
@@ -230,13 +230,13 @@ export const ESTADOS: Estado[] = [
     "regiao": "Sul",
     "municipios": 399,
     "rotulo": [
-      -51.938,
-      -24.576
+      -52.003,
+      -24.559
     ],
     "bbox": [
       -54.617,
       -26.688,
-      -48.114,
+      -48.096,
       -22.52
     ]
   },
@@ -247,13 +247,13 @@ export const ESTADOS: Estado[] = [
     "regiao": "Nordeste",
     "municipios": 223,
     "rotulo": [
-      -36.009,
-      -7.129
+      -36.012,
+      -7.128
     ],
     "bbox": [
       -38.756,
       -8.299,
-      -34.793,
+      -34.8,
       -6.028
     ]
   },
@@ -264,13 +264,13 @@ export const ESTADOS: Estado[] = [
     "regiao": "Norte",
     "municipios": 144,
     "rotulo": [
-      -54.074,
-      -5.754
+      -53.182,
+      -5.177
     ],
     "bbox": [
       -58.895,
       -9.841,
-      -46.22,
+      -46.073,
       2.591
     ]
   },
@@ -281,8 +281,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Nordeste",
     "municipios": 185,
     "rotulo": [
-      -37.468,
-      -8.49
+      -37.774,
+      -8.261
     ],
     "bbox": [
       -41.358,
@@ -315,7 +315,7 @@ export const ESTADOS: Estado[] = [
     "regiao": "Nordeste",
     "municipios": 167,
     "rotulo": [
-      -36.645,
+      -36.644,
       -5.763
     ],
     "bbox": [
@@ -332,7 +332,7 @@ export const ESTADOS: Estado[] = [
     "regiao": "Sul",
     "municipios": 497,
     "rotulo": [
-      -53.379,
+      -53.38,
       -29.684
     ],
     "bbox": [
@@ -349,12 +349,12 @@ export const ESTADOS: Estado[] = [
     "regiao": "Sudeste",
     "municipios": 92,
     "rotulo": [
-      -41.729,
-      -21.674
+      -42.486,
+      -22.369
     ],
     "bbox": [
-      -44.809,
-      -22.976,
+      -44.875,
+      -23.358,
       -40.965,
       -20.766
     ]
@@ -366,8 +366,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Norte",
     "municipios": 52,
     "rotulo": [
-      -63.372,
-      -10.649
+      -63.373,
+      -10.648
     ],
     "bbox": [
       -66.806,
@@ -384,11 +384,11 @@ export const ESTADOS: Estado[] = [
     "municipios": 15,
     "rotulo": [
       -61.354,
-      2.172
+      2.183
     ],
     "bbox": [
       -64.81,
-      -1.579,
+      -1.448,
       -58.895,
       5.272
     ]
@@ -400,8 +400,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Sul",
     "municipios": 295,
     "rotulo": [
-      -50.064,
-      -27.254
+      -50.061,
+      -27.252
     ],
     "bbox": [
       -53.833,
@@ -417,8 +417,8 @@ export const ESTADOS: Estado[] = [
     "regiao": "Nordeste",
     "municipios": 75,
     "rotulo": [
-      -37.303,
-      -10.515
+      -37.289,
+      -10.502
     ],
     "bbox": [
       -38.245,
@@ -434,12 +434,12 @@ export const ESTADOS: Estado[] = [
     "regiao": "Sudeste",
     "municipios": 645,
     "rotulo": [
-      -48.392,
-      -22.151
+      -48.427,
+      -22.152
     ],
     "bbox": [
       -53.105,
-      -25.1,
+      -25.309,
       -44.16,
       -19.779
     ]
@@ -452,7 +452,7 @@ export const ESTADOS: Estado[] = [
     "municipios": 139,
     "rotulo": [
       -48.367,
-      -10.504
+      -10.503
     ],
     "bbox": [
       -50.742,

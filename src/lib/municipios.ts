@@ -6,6 +6,19 @@ import { normalizar } from './texto'
 
 const BASE = import.meta.env.BASE_URL
 
+// ---------- Contorno dos estados ----------
+
+let promessaEstados: Promise<FeatureCollection> | null = null
+
+export function carregarEstados(): Promise<FeatureCollection> {
+  promessaEstados ??= fetch(`${BASE}data/estados.geojson`).then((r) => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    return r.json() as Promise<FeatureCollection>
+  })
+  promessaEstados.catch(() => (promessaEstados = null))
+  return promessaEstados
+}
+
 // ---------- Índice de municípios (busca, nomes, coordenadas) ----------
 
 type Linha = [number, string, string, number, number, number, number, string]

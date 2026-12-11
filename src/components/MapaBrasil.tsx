@@ -17,7 +17,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import urlWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { ESTADOS } from '../data/estados'
 import type { IndiceGrupos } from '../lib/grupos'
-import { carregarLimitesUF, type IndiceMunicipios, type LimitesUF } from '../lib/municipios'
+import { carregarEstados, carregarLimitesUF, type IndiceMunicipios, type LimitesUF } from '../lib/municipios'
 
 setWorkerUrl(urlWorker)
 
@@ -38,16 +38,6 @@ const COR_VIVA = '#12b886'
 const COR_ESCURA = '#0b2a37'
 const VAZIO: FeatureCollection = { type: 'FeatureCollection', features: [] }
 const CAMADAS_CLICAVEIS = ['cidades-com-grupos', 'municipios-preenchimento', 'estados-preenchimento']
-
-let promessaEstados: Promise<FeatureCollection> | null = null
-function carregarEstados(): Promise<FeatureCollection> {
-  promessaEstados ??= fetch(`${import.meta.env.BASE_URL}data/estados.geojson`).then((r) => {
-    if (!r.ok) throw new Error(`HTTP ${r.status}`)
-    return r.json() as Promise<FeatureCollection>
-  })
-  promessaEstados.catch(() => (promessaEstados = null))
-  return promessaEstados
-}
 
 export type StatusMapa = 'carregando' | 'pronto' | 'erro'
 

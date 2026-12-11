@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-10",
+  "atualizadoEm": "2026-12-11",
   "grupos": [
     {
       "id": "es-vitoria-001",
@@ -33,6 +33,17 @@
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/JtdE7SXXgO27Jx3piqFJW3",
       "cadastradoEm": "2026-12-10",
+      "status": "ativo"
+    },
+    {
+      "id": "rj-sao-goncalo-001",
+      "nome": "Compra e venda — São Gonçalo RJ 01",
+      "municipioIbge": 3304904,
+      "municipio": "São Gonçalo",
+      "uf": "RJ",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/GUSRAS3byDK8OYabzNGNi1",
+      "cadastradoEm": "2026-12-11",
       "status": "ativo"
     },
     {

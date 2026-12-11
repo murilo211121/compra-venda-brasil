@@ -25,6 +25,17 @@
       "status": "ativo"
     },
     {
+      "id": "pr-cascavel-001",
+      "nome": "Compra e venda — Cascavel PR 01",
+      "municipioIbge": 4104808,
+      "municipio": "Cascavel",
+      "uf": "PR",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/J9L83jtcQnyExMMuKTmsSM",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
       "id": "pr-curitiba-001",
       "nome": "Compra e venda — Curitiba PR 01",
       "municipioIbge": 4106902,

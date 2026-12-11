@@ -3,6 +3,17 @@
   "atualizadoEm": "2026-12-11",
   "grupos": [
     {
+      "id": "df-brasilia-001",
+      "nome": "Compra e venda — Brasília DF 01",
+      "municipioIbge": 5300108,
+      "municipio": "Brasília",
+      "uf": "DF",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/FpApiVLuteICnhGFwo8tmK",
+      "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
       "id": "es-vitoria-001",
       "nome": "Compra e venda — Vitória ES 01",
       "municipioIbge": 3205309,

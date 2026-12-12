@@ -91,6 +91,17 @@
       "status": "ativo"
     },
     {
+      "id": "mt-cuiaba-001",
+      "nome": "Compra e venda — Cuiabá MT 01",
+      "municipioIbge": 5103403,
+      "municipio": "Cuiabá",
+      "uf": "MT",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/CGEZawtAZyrDZunqSJdGyj",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "pb-joao-pessoa-001",
       "nome": "Compra e venda — João Pessoa PB 01",
       "municipioIbge": 2507507,
@@ -223,6 +234,17 @@
       "status": "ativo"
     },
     {
+      "id": "rn-natal-001",
+      "nome": "Compra e venda — Natal RN 01",
+      "municipioIbge": 2408102,
+      "municipio": "Natal",
+      "uf": "RN",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/K3KHavtC0waAbkOd6DbRsC",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "rs-caxias-do-sul-001",
       "nome": "Compra e venda — Caxias do Sul RS 01",
       "municipioIbge": 4305108,
@@ -275,6 +297,17 @@
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/Bom5blMe2jk0ThFi2Vx0hY",
       "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "se-aracaju-001",
+      "nome": "Compra e venda — Aracaju SE 01",
+      "municipioIbge": 2800308,
+      "municipio": "Aracaju",
+      "uf": "SE",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/KfN9A2CCbhQ6fyI0cZF2DG",
+      "cadastradoEm": "2026-12-12",
       "status": "ativo"
     },
     {

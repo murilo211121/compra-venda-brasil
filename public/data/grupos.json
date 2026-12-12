@@ -14,6 +14,17 @@
       "status": "ativo"
     },
     {
+      "id": "ap-macapa-001",
+      "nome": "Compra e venda — Macapá AP 01",
+      "municipioIbge": 1600303,
+      "municipio": "Macapá",
+      "uf": "AP",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/JB5rSHHNHTAK7EJ83WvXl1",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "ba-salvador-001",
       "nome": "Compra e venda — Salvador BA 01",
       "municipioIbge": 2927408,
@@ -241,6 +252,28 @@
       "uf": "RN",
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/K3KHavtC0waAbkOd6DbRsC",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
+      "id": "ro-porto-velho-001",
+      "nome": "Compra e venda — Porto Velho RO 01",
+      "municipioIbge": 1100205,
+      "municipio": "Porto Velho",
+      "uf": "RO",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/KZPaAay4Zxt73oJ2jua8HO",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
+      "id": "rr-boa-vista-001",
+      "nome": "Compra e venda — Boa Vista RR 01",
+      "municipioIbge": 1400100,
+      "municipio": "Boa Vista",
+      "uf": "RR",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/CyGZIfF9jLAI0U8XfCIxFc",
       "cadastradoEm": "2026-12-12",
       "status": "ativo"
     },

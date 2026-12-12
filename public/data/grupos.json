@@ -36,6 +36,17 @@
       "status": "ativo"
     },
     {
+      "id": "ba-feira-de-santana-001",
+      "nome": "Compra e venda — Feira de Santana BA 01",
+      "municipioIbge": 2910800,
+      "municipio": "Feira de Santana",
+      "uf": "BA",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/L49BkdTdBuh1ya3P8yMhtm",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "ba-salvador-001",
       "nome": "Compra e venda — Salvador BA 01",
       "municipioIbge": 2927408,
@@ -102,6 +113,28 @@
       "status": "ativo"
     },
     {
+      "id": "mg-contagem-001",
+      "nome": "Compra e venda — Contagem MG 01",
+      "municipioIbge": 3118601,
+      "municipio": "Contagem",
+      "uf": "MG",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/CzVyfuqj9mTKNdztsS4iCz",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
+      "id": "mg-juiz-de-fora-001",
+      "nome": "Compra e venda — Juiz de Fora MG 01",
+      "municipioIbge": 3136702,
+      "municipio": "Juiz de Fora",
+      "uf": "MG",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/BF0JdMH3Gmx71P9KqFgICQ",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "mg-uberlandia-001",
       "nome": "Compra e venda — Uberlândia MG 01",
       "municipioIbge": 3170206,
@@ -142,6 +175,17 @@
       "uf": "PB",
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/LNnHbDmWj5tEjckrtP6C0U",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
+      "id": "pe-jaboatao-dos-guararapes-001",
+      "nome": "Compra e venda — Jaboatão dos Guararapes PE 01",
+      "municipioIbge": 2607901,
+      "municipio": "Jaboatão dos Guararapes",
+      "uf": "PE",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/INYsPHlAPGQDYK5Owl3pHj",
       "cadastradoEm": "2026-12-12",
       "status": "ativo"
     },
@@ -440,6 +484,17 @@
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/EHOqooIB0YyDiOLg7Ztpa6",
       "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "sp-sao-jose-dos-campos-001",
+      "nome": "Compra e venda — São José dos Campos SP 01",
+      "municipioIbge": 3549904,
+      "municipio": "São José dos Campos",
+      "uf": "SP",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/Iyg4TIVeFh13JM3Ate5wPH",
+      "cadastradoEm": "2026-12-12",
       "status": "ativo"
     },
     {

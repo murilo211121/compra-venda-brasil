@@ -3,6 +3,17 @@
   "atualizadoEm": "2026-12-12",
   "grupos": [
     {
+      "id": "ac-rio-branco-001",
+      "nome": "Compra e venda — Rio Branco AC 01",
+      "municipioIbge": 1200401,
+      "municipio": "Rio Branco",
+      "uf": "AC",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/CSgCeGDf2Lg1EgA6SED1zi",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "am-manaus-001",
       "nome": "Compra e venda — Manaus AM 01",
       "municipioIbge": 1302603,
@@ -385,6 +396,17 @@
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/KbKjFnfL9STJP6YU7ZYP3j",
       "cadastradoEm": "2026-12-10",
+      "status": "ativo"
+    },
+    {
+      "id": "to-palmas-001",
+      "nome": "Compra e venda — Palmas TO 01",
+      "municipioIbge": 1721000,
+      "municipio": "Palmas",
+      "uf": "TO",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/JqlqKiMaxYk2LNGhNhZ9NW",
+      "cadastradoEm": "2026-12-12",
       "status": "ativo"
     }
   ]

@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-11",
+  "atualizadoEm": "2026-12-12",
   "grupos": [
     {
       "id": "am-manaus-001",
@@ -77,6 +77,17 @@
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/EcF7eCKQbLOF5rfDUws7up",
       "cadastradoEm": "2026-12-10",
+      "status": "ativo"
+    },
+    {
+      "id": "ms-campo-grande-001",
+      "nome": "Compra e venda — Campo Grande MS 01",
+      "municipioIbge": 5002704,
+      "municipio": "Campo Grande",
+      "uf": "MS",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/FcRMMl2sBmx4aUB6uAVBaP",
+      "cadastradoEm": "2026-12-12",
       "status": "ativo"
     },
     {

@@ -102,6 +102,17 @@
       "status": "ativo"
     },
     {
+      "id": "mg-uberlandia-001",
+      "nome": "Compra e venda — Uberlândia MG 01",
+      "municipioIbge": 3170206,
+      "municipio": "Uberlândia",
+      "uf": "MG",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/LLZXfo5IxumFM7kuKUcafI",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "ms-campo-grande-001",
       "nome": "Compra e venda — Campo Grande MS 01",
       "municipioIbge": 5002704,
@@ -377,6 +388,28 @@
       "status": "ativo"
     },
     {
+      "id": "sp-osasco-001",
+      "nome": "Compra e venda — Osasco SP 01",
+      "municipioIbge": 3534401,
+      "municipio": "Osasco",
+      "uf": "SP",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/E6rw2qkHUrU8nYLliISb9o",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
+      "id": "sp-ribeirao-preto-001",
+      "nome": "Compra e venda — Ribeirão Preto SP 01",
+      "municipioIbge": 3543402,
+      "municipio": "Ribeirão Preto",
+      "uf": "SP",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/EGiDin87inTLhHgIoHntyC",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "sp-santo-andre-001",
       "nome": "Compra e venda — Santo André SP 01",
       "municipioIbge": 3547809,
@@ -384,6 +417,17 @@
       "uf": "SP",
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/JV5hWJAgEkl9L4tyRVd3di",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
+      "id": "sp-sorocaba-001",
+      "nome": "Compra e venda — Sorocaba SP 01",
+      "municipioIbge": 3552205,
+      "municipio": "Sorocaba",
+      "uf": "SP",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/CVslHGe95oPGjbiR6d3BQ9",
       "cadastradoEm": "2026-12-12",
       "status": "ativo"
     },

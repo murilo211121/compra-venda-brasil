@@ -91,6 +91,17 @@
       "status": "ativo"
     },
     {
+      "id": "pb-joao-pessoa-001",
+      "nome": "Compra e venda — João Pessoa PB 01",
+      "municipioIbge": 2507507,
+      "municipio": "João Pessoa",
+      "uf": "PB",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/LNnHbDmWj5tEjckrtP6C0U",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "pe-recife-001",
       "nome": "Compra e venda — Recife PE 01",
       "municipioIbge": 2611606,
@@ -99,6 +110,17 @@
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/EYLju7xcHHUDdC5m6YQztK",
       "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "pi-teresina-001",
+      "nome": "Compra e venda — Teresina PI 01",
+      "municipioIbge": 2211001,
+      "municipio": "Teresina",
+      "uf": "PI",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/KwflqrY1mQR97rO21zJYIA",
+      "cadastradoEm": "2026-12-12",
       "status": "ativo"
     },
     {

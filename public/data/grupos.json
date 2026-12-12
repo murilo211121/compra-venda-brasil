@@ -377,6 +377,17 @@
       "status": "ativo"
     },
     {
+      "id": "sp-santo-andre-001",
+      "nome": "Compra e venda — Santo André SP 01",
+      "municipioIbge": 3547809,
+      "municipio": "Santo André",
+      "uf": "SP",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/JV5hWJAgEkl9L4tyRVd3di",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "sp-sao-bernardo-do-campo-001",
       "nome": "Compra e venda — São Bernardo do Campo SP 01",
       "municipioIbge": 3548708,

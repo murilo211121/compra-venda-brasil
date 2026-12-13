@@ -14,6 +14,17 @@
       "status": "ativo"
     },
     {
+      "id": "al-maceio-001",
+      "nome": "Compra e venda — Maceió AL 02",
+      "municipioIbge": 2704302,
+      "municipio": "Maceió",
+      "uf": "AL",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/Gk2kKYUkiiJ3QhOLrvYKzV",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "am-manaus-001",
       "nome": "Compra e venda — Manaus AM 01",
       "municipioIbge": 1302603,
@@ -91,6 +102,17 @@
       "status": "ativo"
     },
     {
+      "id": "go-aparecida-de-goiania-001",
+      "nome": "Compra e venda — Aparecida de Goiânia GO 01",
+      "municipioIbge": 5201405,
+      "municipio": "Aparecida de Goiânia",
+      "uf": "GO",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/JOujPdjwiCKBmNSaJso7Bh",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "go-goiania-001",
       "nome": "Compra e venda — Goiânia GO 01",
       "municipioIbge": 5208707,
@@ -99,6 +121,17 @@
       "categoria": "compra-e-venda",
       "link": "https://chat.whatsapp.com/BdVcFjqL8uH5ShURoGVqe9",
       "cadastradoEm": "2026-12-11",
+      "status": "ativo"
+    },
+    {
+      "id": "ma-sao-luis-001",
+      "nome": "Compra e venda — São Luís MA 02",
+      "municipioIbge": 2111300,
+      "municipio": "São Luís",
+      "uf": "MA",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/DgJW2WUQTaM4oz20kuH0lm",
+      "cadastradoEm": "2026-12-12",
       "status": "ativo"
     },
     {

@@ -168,6 +168,17 @@
       "status": "ativo"
     },
     {
+      "id": "pa-belem-001",
+      "nome": "Compra e venda — Belém PA 02",
+      "municipioIbge": 1501402,
+      "municipio": "Belém",
+      "uf": "PA",
+      "categoria": "compra-e-venda",
+      "link": "https://chat.whatsapp.com/HDpcTkUKYuKIkbOFgj0fOQ",
+      "cadastradoEm": "2026-12-12",
+      "status": "ativo"
+    },
+    {
       "id": "pb-joao-pessoa-001",
       "nome": "Compra e venda — João Pessoa PB 01",
       "municipioIbge": 2507507,
